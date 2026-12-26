@@ -17,9 +17,9 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 
 | Responsable | Piezas | Pendientes |
 |---|---|---|
-| Arturo | 72 | 49 |
-| Horacio | 50 | 32 |
-| Juntos | 54 | 35 |
+| Arturo | 72 | 43 |
+| Horacio | 41 | 22 |
+| Juntos | 40 | 25 |
 | A decidir | 3 | 1 |
 
 **Sin responsable, a decidir:**
@@ -69,7 +69,7 @@ Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Ju
 | ↳ **B-LP6** | Luz real en vez del velo plano | Opcional, depende de la simulación. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-LP7** | Pistas del mundo para light-btn | Hoy el id lo da la fila escucha: del panel. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-LP8** | ControlPressed con la simulación en pausa | Decidir si se procesa en pausa: hoy sí. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **S0-TEST** | Prueba conjunta en ambas máquinas | Saltar, abrir el inspector en el aire, comprobar pausa y foco, en las dos PCs. | Juntos | No iniciado | [team-plan.md](team-plan.md) |
+| ↳ **S0-TEST** | Prueba conjunta en ambas máquinas | Saltar, abrir el inspector en el aire, comprobar pausa y foco, en las dos PCs. | Juntos | Hecho | [team-plan.md](team-plan.md) |
 | **ART-GUIA** | Guía de estilo de arte | Canvas 320×180 ×3, paleta fría con un acento cálido, contorno de 1 px, tres tonos por material. | Arturo | Hecho | [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-PAL** | Paletas .gpl | Paleta del juego y paleta de personajes para LibreSprite o Aseprite. | Arturo | Parcial | [codex-palette.gpl](../00-overview/codex-palette.gpl) · [codex-character-palette.gpl](../00-overview/codex-character-palette.gpl) |
 | **ART-SPR** | Sprite provisional del jugador | 20×32 px, parado y ciclo de caminar de 4 cuadros a 10 fps. | Arturo | Hecho | [art-style-guide.md](../00-overview/art-style-guide.md) · [player.png](../../crates/codex_world/assets/player.png) |
@@ -78,7 +78,7 @@ Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Ju
 
 Simulación (A) y HTML → mundo (B) en paralelo, con demo cruzada. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
 
-S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 está hecho ([D-136](../07-audit/decision-log.md#d-136)); a S3 le falta el div con madera, piedra, metal o vidrio, que espera la definición de Material de Arturo.
+S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 ([D-136](../07-audit/decision-log.md#d-136)), la parte HTML de S3 y la demo cruzada están hechas; falta repetir la medición en el equipo de Horacio.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
@@ -92,22 +92,22 @@ S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con h
 | ↳ **S1-ESC** | Escala de ventana entera y F11 | La escena se dibuja con el mayor factor entero de 320×180 y barras negras. | Arturo | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [s1-simulation-plan.md](s1-simulation-plan.md) |
 | ↳ **S1-PM** | El jugador pisa la arena y flota en el agua | La arena es suelo; en el agua se hunde de a poco y nada. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
 | ↳ **S1-MEDH** | Repetir la medición en el equipo de Horacio | Confirmar 320×180 en otra PC y en una más modesta. | Horacio | No iniciado | [s1-simulation-plan.md](s1-simulation-plan.md) · [decision-log.md](../07-audit/decision-log.md) |
-| **S3** | S3 · HTML → mundo (parte HTML) | Scanner, HTML mínimo, button y div con y sin material. | Horacio | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| **S3** | S3 · HTML → mundo (parte HTML) | Scanner, HTML mínimo, button y div con y sin material. | Horacio | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
 | ↳ **S3-1** | Pieza 1 · Scanner | Elige el objeto más cercano en 280 px y lo resalta con contorno menta. | Horacio | Hecho | [2026-12-18-scanner-selection.md](../superpowers/plans/2026-12-18-scanner-selection.md) |
 | ↳ **S3-2** | Pieza 2 · Editor de button | Crate codex_html sobre html5ever; Ctrl+Enter valida, cobra y crea. | Horacio | Hecho | [2026-12-18-button-editor.md](../superpowers/plans/2026-12-18-button-editor.md) |
 | ↳ **S3-3** | Pieza 3 · Varios elementos y div sin material | Cada Ctrl+Enter crea uno nuevo; el div es estructura sin cuerpo. | Horacio | Hecho | [2026-12-18-multi-element.md](../superpowers/plans/2026-12-18-multi-element.md) |
 | ↳ **S3-4** | div con data-material agua o arena | Derrama agua o arena en una caja de 48×48 px y se disuelve. | Horacio | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [decision-log.md](../07-audit/decision-log.md) |
 | ↳ **S3-5** | /scan ubica y E revela | El panel de luz nace oculto; /scan lo ubica y E lo revela. | Horacio | Hecho | [2026-12-18-scanner-reveals-panel.md](../superpowers/plans/2026-12-18-scanner-reveals-panel.md) |
-| ↳ **S3-WOOD** | div con madera o piedra | El div sólido de la ruta de la escalera; la piedra también entra en la slice ([D-183](../07-audit/decision-log.md#d-183)). | Horacio | Hecho para la slice: la madera y la piedra se crean ([D-175](../07-audit/decision-log.md#d-175), [D-183](../07-audit/decision-log.md#d-183)); metal y vidrio quedan después de la slice | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **S3-WOOD** | div con madera o piedra | El div sólido de la ruta de la escalera, de madera o piedra ([D-175](../07-audit/decision-log.md#d-175), [D-183](../07-audit/decision-log.md#d-183)); metal y vidrio quedan después de la slice. | Horacio | Hecho | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **S3-CSS** | S3 · Parte CSS | lightningcss + taffy: cambiar width y caminar sobre el puente más largo. | Horacio | Fuera de la slice / postergado | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [prototype-roadmap.md](prototype-roadmap.md) |
 | **X-DEMO** | Demo cruzada de la fase 1 | El div de B aparece en el mundo de A. | Juntos | Hecho | [team-plan.md](team-plan.md) |
 | **ART-WF** | Flujo de trabajo del arte | LibreSprite, Piskel y Claude Code; Claude genera la base y Arturo la pule. | Arturo | Hecho | [art-workflow.md](art-workflow.md) |
 
 ## Fase 2 · Sistemas de la slice
 
-4–6 semanas. Todos los sistemas que la slice usa, con integración semanal. Estado: **En curso (sin publicar)**. Fuente: [team-plan.md](team-plan.md).
+4–6 semanas. Todos los sistemas que la slice usa, con integración semanal. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), recoger y equipar, panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario, Codex mínimo, SIGN_01. Faltan patada, empuje, agarrar, inventario, recoger, romper, ceniza, compuerta, NAVI, bloques, backup y Tokens.
+Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), recoger y equipar, panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario mínimo, Codex mínimo, SIGN_01, compuerta, cuerpos y materiales (B0 a B4), recoger y volcar. Parcial: patada, empuje, agarrar, inventario, Energy, editor, feedback e interfaz. Faltan romper, ceniza, aguante, santuario con cristales, NAVI, bloques, backup, Tokens y controles reasignables.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
@@ -125,14 +125,14 @@ Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, M�
 | ↳ **A-KICK** | Patada y patada cargada | F patea; mantener carga una patada que empuja más. Desarma al Esqueleto y puede eliminar a Naranjoso ([D-189](../07-audit/decision-log.md#d-189)). La cargada gasta aguante ([D-192](../07-audit/decision-log.md#d-192)); sin la barra, no gasta nada. | Arturo | Parcial: patada simple y cargada contra enemigos y objetos (con destello y barra provisorios); falta romper (A-DROP), la cabeza del Esqueleto ([Q-188](../07-audit/open-questions.md#q-188)) y gastar aguante (A-STAM) | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | ↳ **A-PUSH** | Empujar y agarrar | Empujar el brasero y el cristal núcleo (lo liviano fácil, lo pesado cuesta, algunos no se mueven); agarrar y soltar con `E` botones, una caja y herramientas ([D-189](../07-audit/decision-log.md#d-189), [Q-189](../07-audit/open-questions.md#q-189)). Arrojar queda para después ([I-51](../07-audit/ideas.md#i-51)). | Arturo | Parcial: empuje con peso en fila, agarrar y soltar una caja con `E`, `F4` de prueba; falta agarrar botones y recipientes, arrojar ([I-51](../07-audit/ideas.md#i-51)) y el brasero y el cristal del santuario | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **A-MAT** | Objetos rígidos con Material | Material con cinco materiales: piedra, madera, metal, vidrio y hielo; el bloque débil es un objeto de poca dureza que suelta su material ([D-183](../07-audit/decision-log.md#d-183)); quitar `Material::Weak` de `codex_core`. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) · [materials-matrix.md](../03-systems/materials-matrix.md) |
-| **A-INV** | Inventario mínimo | Slots y cantidades de madera, piedra, frasco y bolsa, por categoría; la vista es la pestaña *Inventario* del Codex (B-REC) ([D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184)). | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-INV** | Inventario mínimo | Slots y cantidades de madera, piedra, frasco y bolsa, por categoría; la vista es la pestaña *Inventario* del Codex ([D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184)). Están el inventario y la pestaña; faltan el cofre de W0 que da madera y frasco, y la bolsa en la pantalla 2. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **A-DROP** | Romper y unidades sueltas | Lo que se rompe suelta sus unidades al suelo; la patada cargada rompe objetos chicos de madera ([D-181](../07-audit/decision-log.md#d-181), [Q-180](../07-audit/open-questions.md#q-180)). | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **A-ASH** | Ceniza | La madera que arde deja humo y ceniza granular, que flota en el agua ([D-182](../07-audit/decision-log.md#d-182), [Q-181](../07-audit/open-questions.md#q-181)). | Arturo | No iniciado | [materials-matrix.md](../03-systems/materials-matrix.md) |
 | **A-ENER** | Energy real | Base 10, barra con marca de base, recarga en santuario y bayas. | Juntos | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) · [prototype-roadmap.md](prototype-roadmap.md) |
 | **A-STAM** | Aguante | Barra física que gasta la patada cargada (después correr, cavar y bracear) y se recupera quieto o con consumibles ([D-192](../07-audit/decision-log.md#d-192), [Q-191](../07-audit/open-questions.md#q-191)). | Arturo | No iniciado | [ideas.md](../07-audit/ideas.md#i-40) |
 | **A-BACK** | Backup de sala | Restaurar el intento sin recalcular la reserva ni anular lo confirmado. | Juntos | Abierta / bloqueada | [vertical-slice-spec.md](vertical-slice-spec.md) · [recovery.md](../03-systems/recovery.md) |
 | **A-SANC** | Santuario roto con cristales | Inspeccionar 3 cristales y empujar el de role: core: Mastery de W0. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **A-NAR2** | Naranjoso de la slice | Ir tras una baya, flotar en el estanque y volver a su patrulla. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-NAR2** | Naranjoso de la slice | Ir tras una baya, flotar en el estanque y volver a su patrulla. Flota, nada y se asfixia; faltan la baya, el estanque y la patrulla. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-ED** | Editor completo de la slice | Lo que S3 dejó afuera del editor a propósito. | Horacio | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [editor-grammar.md](../05-technical/editor-grammar.md) |
 | ↳ **B-ED1** | Etiquetas p y span | Parte del recorte de la slice. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-ED2** | Modo bloques / completar | Elegir de una lista; es el editor del joystick. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -149,17 +149,17 @@ Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, M�
 | **B-TOK** | Tokens de la slice | Empezar con 3; la pista nivel 2 cuesta 1. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-HUD** | Interfaz de la slice | Vida, Energy con marca de base y nivel del recipiente (hecho), NAVI, resultado e inventario. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-CTRL** | Controles reasignables y mando | Teclado + mouse y joystick; configuración inicial reasignable. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **RM-SIS** | Integración: sistemas (roadmap, fase 2) | Todos los sistemas de la spec existen y se integran en codex_game. | Juntos | En curso (sin publicar) | [prototype-roadmap.md](prototype-roadmap.md) · [team-plan.md](team-plan.md) |
+| **RM-SIS** | Integración: sistemas (roadmap, fase 2) | Todos los sistemas de la spec existen y se integran en codex_game. | Juntos | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [team-plan.md](team-plan.md) |
 | **BM** | Cuerpos y materiales: un solo modelo (I-35) | Análisis y plan por pasos B0–B5 para que todo cuerpo interactúe con todo material. | Juntos | Parcial | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B0** | B0 · Decidir [Q-136](../07-audit/open-questions.md#q-136) a [Q-139](../07-audit/open-questions.md#q-139) | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
 | ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [contact.rs](../../crates/codex_world/src/contact.rs) |
 | ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B5** | B5 · Cavar moviendo granos | Solo si el cavar fantasma no convence, midiendo el rendimiento. | Arturo | Planificado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | **KI** | Problemas conocidos (K-xx) | Lo que se ve fallar jugando y no se arregló. | Arturo | Parcial | [known-issues.md](known-issues.md) |
-| ↳ **K-01** | K-01 · El personaje vibra sobre la arena | Parado sobre arena rebota arriba y abajo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
-| ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | Mide la cabeza desde la caja, que queda a la altura del cuello del dibujo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
+| ↳ **K-01** | K-01 · El personaje vibra sobre la arena | Parado sobre arena el personaje se apoya sin rebotar. | Arturo | Hecho | [known-issues.md](known-issues.md) |
+| ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | El aire se mide en la banda de la nariz. | Arturo | Hecho | [known-issues.md](known-issues.md) |
 | ↳ **K-04** | K-04 · Los objetos no tienen fricción ni inclinación | Un botón sobre la arena queda derecho y no resbala. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | ↳ **K-05** | K-05 · El agua no actúa como agua con los cuerpos | No frena la caída ni hace flotar bien; el charco no frena al caminar. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | **K-03** | Rendimiento con mucho material | `codex_sim` optimizada en `dev`, bloques quietos que duermen y tope de tiempo por cuadro: la montaña de arena pasó de 28 a 194 FPS en `debug`. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md#mucho-material) |
@@ -266,7 +266,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 | **Z2-10** | Reserva de madera | Estante que ofrece la madera que falta para la escalera, hasta 3; se fija al entrar. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-11** | Bayas de datos | +1 Energy cada una, tres en total. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-12** | Salida | Alcanzarla después de encender la luz. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **Z2-13** | Bolsa | Recipiente para arena y ceniza, uno por vez ([D-181](../07-audit/decision-log.md#d-181)). | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **Z2-13** | Bolsa | Recipiente para arena y ceniza, uno por vez ([D-181](../07-audit/decision-log.md#d-181)). Junta y vuelca arena; falta ubicarla en la pantalla 2. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 
 ### Las cuatro soluciones de la pared
 
@@ -286,9 +286,9 @@ El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/dec
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
 | [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Parcial |
 | [Q-16](../07-audit/open-questions.md#q-16) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
-| [Q-179](../07-audit/open-questions.md#q-179) | Tecla de recoger, equipar y dónde se ve el nivel del recipiente. | Horacio | Abierta / bloqueada |
 | [Q-180](../07-audit/open-questions.md#q-180) | Cuántas patadas rompen cada objeto y cuánto suelta. | Juntos | Abierta / bloqueada |
 | [Q-181](../07-audit/open-questions.md#q-181) | Cuánta ceniza y para qué más sirve. | Juntos | Abierta / bloqueada |
+| [Q-191](../07-audit/open-questions.md#q-191) | Cómo es el aguante: qué lo gasta y cómo se recupera. | Juntos | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
 | [Q-135](../07-audit/open-questions.md#q-135) | Hoy un corazón, una sola vez. | Juntos | Abierta / bloqueada |
 | [Q-134](../07-audit/open-questions.md#q-134) | Opciones: (a) se oculta, (b) se conserva, (c) se oculta pero queda conocido. | Juntos | Abierta / bloqueada |
