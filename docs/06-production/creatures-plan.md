@@ -38,7 +38,7 @@ Ya está casi todo; falta lo nuevo de D-199.
 | **N-1** | Conectar `roll_stop` (al frenar la rodada) y `blink` (quieto sin verte). **Hecho** | Arturo | P0-1 |
 | **N-2** | **Estado calmado:** al pasar su `data-behavior` a `friendly` queda ayudando (sigue y patea a los hostiles) y no vuelve al reiniciar la sala; eliminado sí vuelve | Arturo (cerebro y estado) | N-4 |
 | **N-3** | Editar `data-behavior` desde el inspector y que el cambio llegue al cerebro | Horacio | N-4 |
-| **N-4** | **Registro de atributos y etiquetas desbloqueados** ([I-63](../07-audit/ideas.md#i-63)), que se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)). **En curso** en `feat/unlocked-tags`, sin integrar | Horacio | — |
+| **N-4** | **Registro de atributos y etiquetas desbloqueados** ([I-63](../07-audit/ideas.md#i-63)), que se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)). **Hecho** (v0.36.0); el código para completar de [D-205](../07-audit/decision-log.md#d-205) va con B-ED2 | Horacio | — |
 | **N-5** | Estudio por capas: aspecto, conducta, debilidad y atadura, con su entrada en el Codex | Horacio (entrada y Scanner), Arturo (los eventos del mundo que cuentan) | N-4, G-11 |
 | **N-6** | La escena del Naranjoso sin corromper y NAVI ([I-63](../07-audit/ideas.md#i-63)) | Juntos, **cuando haya mapas** | mapas, [Q-120](../07-audit/open-questions.md#q-120) |
 

@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.36.0] - 2027-01-02
+
 ### Cambiado
 - **El Hacker Mode alcanza toda la sala** ([D-209](docs/07-audit/decision-log.md#d-209)): `↑` y `↓` recorren todos los objetos visibles. `escucha` y `click → abrir` pasan a la tarjeta del mecanismo.
 
@@ -561,7 +563,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.35.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.36.0...dev
+[0.36.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...v0.33.0
