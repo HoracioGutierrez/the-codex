@@ -154,11 +154,19 @@ mod tests {
     }
 
     use bevy::time::TimeUpdateStrategy;
-    use codex_core::{Inspectable, Inspected, Player};
+    use codex_core::{HtmlPiece, Inspectable, Inspected, Player, Vocabulary};
     use std::time::Duration;
 
     /// La sala ya empezada: con la bienvenida cerrada, que hasta entonces frena el teclado.
     fn scene() -> App {
+        let mut app = beginner_scene();
+        // Casi todas las pruebas escriben código sin haber mirado nada.
+        app.insert_resource(Vocabulary::all());
+        app
+    }
+
+    /// La misma sala, con un jugador que todavía no aprendió ninguna pieza.
+    fn beginner_scene() -> App {
         let mut app = new_room();
         while app
             .world()
@@ -399,7 +407,7 @@ mod tests {
         }
         let mut app = scene();
         let (entity, z) = player(&mut app);
-        // Junto a la caja: desde el punto de partida el Scanner no alcanza nada.
+        // Junto a la caja: desde el punto de partida el Scanner solo alcanza el botón del pasillo.
         app.world_mut()
             .get_mut::<Transform>(entity)
             .unwrap()
@@ -985,6 +993,94 @@ mod tests {
                 .query::<&codex_core::GateState>()
                 .single(world)
                 .unwrap()
+        }
+
+        fn move_player(app: &mut App, x: f32) {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&mut Transform, With<Player>>()
+                .single_mut(world)
+                .unwrap()
+                .translation
+                .x = x;
+            app.update();
+        }
+
+        fn knows(app: &App, piece: HtmlPiece) -> bool {
+            app.world().resource::<Vocabulary>().knows(piece)
+        }
+
+        #[test]
+        fn every_mechanism_can_be_solved_with_what_is_in_sight() {
+            let mut app = beginner_scene();
+            let world = app.world_mut();
+            let mut listeners = world.query::<&codex_core::Listens>();
+            assert!(listeners.iter(world).next().is_some());
+            let mut sources = world.query_filtered::<
+                (&codex_core::HtmlSource, Option<&Visibility>),
+                (
+                    Without<codex_core::Unscanned>,
+                    Without<codex_core::Listens>,
+                ),
+            >();
+            let in_sight: Vec<HtmlPiece> = sources
+                .iter(world)
+                .filter(|(_, visibility)| !matches!(visibility, Some(Visibility::Hidden)))
+                .flat_map(|(html, _)| codex_hack::pieces_in(&html.0))
+                .collect();
+            for piece in [HtmlPiece::Button, HtmlPiece::Id] {
+                assert!(in_sight.contains(&piece), "{piece:?}: {in_sight:?}");
+            }
+        }
+
+        #[test]
+        fn looking_at_the_hall_button_lets_you_open_the_gate() {
+            let mut app = beginner_scene();
+            app.update();
+            without_naranjoso(&mut app);
+            move_player(&mut app, 360.);
+            let shown = write_and_apply(&mut app, GATE_RIGHT);
+            assert!(shown.contains("Todavía no conocés"), "{shown}");
+            assert!(shown.contains("<button>"), "{shown}");
+            assert_eq!(energy(&app), 10);
+
+            move_player(&mut app, codex_world::PLAYER_START.x);
+            press_tab(&mut app);
+            app.update();
+            press_esc(&mut app);
+            assert!(knows(&app, HtmlPiece::Button) && knows(&app, HtmlPiece::Id));
+            write_and_apply(&mut app, GATE_RIGHT);
+            press_e(&mut app);
+            assert_eq!(gate(&mut app), codex_core::GateState::Open);
+            assert_eq!(energy(&app), 9);
+        }
+
+        #[test]
+        fn the_hall_button_solves_nothing() {
+            assert_ne!(codex_world::HALL_BUTTON_ID, codex_core::GATE_BUTTON_ID);
+            assert_ne!(codex_world::HALL_BUTTON_ID, codex_core::LIGHT_BUTTON_ID);
+        }
+
+        #[test]
+        fn what_was_learned_survives_dying() {
+            let mut app = beginner_scene();
+            app.update();
+            press_tab(&mut app);
+            app.update();
+            press_esc(&mut app);
+            assert!(knows(&app, HtmlPiece::Button));
+            app.world_mut().write_message(codex_core::RoomReset);
+            for _ in 0..5 {
+                app.update();
+            }
+            assert!(knows(&app, HtmlPiece::Button) && knows(&app, HtmlPiece::Id));
+            let world = app.world_mut();
+            let halls = world
+                .query::<&Inspectable>()
+                .iter(world)
+                .filter(|i| i.id == codex_world::HALL_BUTTON_ID)
+                .count();
+            assert_eq!(halls, 1);
         }
 
         #[test]

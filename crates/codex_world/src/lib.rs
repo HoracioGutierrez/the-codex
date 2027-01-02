@@ -91,6 +91,7 @@ impl Plugin for WorldPlugin {
                 spawn_room,
                 spawn_solids,
                 spawn_light_panel,
+                spawn_hall_button,
                 spawn_sign,
                 gate::spawn_gate,
             ),
@@ -133,6 +134,28 @@ fn pixel_image(bytes: &[u8]) -> Image {
     )
     .expect("PNG de prueba inválido")
 }
+
+/// El `id` del botón ya hecho del pasillo: ningún mecanismo lo espera.
+pub const HALL_BUTTON_ID: &str = "hall-btn";
+
+/// El botón ya hecho del pasillo, donde el jugador ve su primer `button` (D-207). No es de la
+/// sala: no se rompe, no se quema y no se rehace, para que nunca se pierda.
+fn spawn_hall_button(mut commands: Commands) {
+    commands.spawn((
+        Inspectable {
+            id: HALL_BUTTON_ID.into(),
+            material: "Circuito",
+            hardness: 10,
+        },
+        HtmlSource(format!(r#"<button id="{HALL_BUTTON_ID}">Luz</button>"#).into()),
+        Sprite::from_color(HALL_BUTTON_COLOR, Vec2::splat(28.)),
+        // Por encima del velo oscuro (z 2), así se ve desde el arranque.
+        Transform::from_xyz(-270., FLOOR_TOP + 14., 3.),
+    ));
+}
+
+/// Arte provisorio: un cuadrado liso.
+const HALL_BUTTON_COLOR: Color = Color::srgb(0.62, 0.66, 0.78);
 
 /// Marca lo que es de la sala y se rehace al morir ([D-151](../../../docs/07-audit/decision-log.md)).
 #[derive(Component)]
