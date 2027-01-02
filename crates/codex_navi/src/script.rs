@@ -106,7 +106,7 @@ impl Script {
                 Happened::BareDivCreated => self.push(LineId::BareDiv),
                 Happened::ButtonWithoutEffect { button, id } => self.wrong_button(button, &id),
                 Happened::CodeRun(result) => self.code_run(result),
-                Happened::PieceLearned => {}
+                Happened::PieceLearned => self.push(LineId::FirstPiece),
             },
         }
     }
@@ -295,6 +295,16 @@ mod tests {
         assert_eq!(said(&mut script), [LineId::FirstJump]);
         script.react(Trigger::Happened(Happened::PlayerJumped));
         assert_eq!(script.next_line(), None);
+    }
+
+    #[test]
+    fn the_first_piece_is_told_once() {
+        let mut script = Script::new(7);
+        script.react(Trigger::Happened(Happened::PieceLearned));
+        script.react(Trigger::Happened(Happened::PieceLearned));
+        assert_eq!(said(&mut script), [LineId::FirstPiece]);
+        script.react(Trigger::Happened(Happened::PieceLearned));
+        assert!(said(&mut script).is_empty());
     }
 
     #[test]
