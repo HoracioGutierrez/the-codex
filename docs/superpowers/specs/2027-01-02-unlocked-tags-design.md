@@ -1,6 +1,6 @@
 # Registro de etiquetas desbloqueadas (N-4, diseño corto)
 
-> Estado: dirección aprobada por Horacio ([D-207](../../07-audit/decision-log.md#d-207)); este documento, `PROPUESTA` hasta que lo lea · Frente B, Horacio · Fuentes: [D-205](../../07-audit/decision-log.md#d-205), [D-199](../../07-audit/decision-log.md#d-199), [D-026](../../07-audit/decision-log.md#d-026), [I-63](../../07-audit/ideas.md#i-63), [creatures-plan](../../06-production/creatures-plan.md), [vertical-slice-spec](../../06-production/vertical-slice-spec.md)
+> Estado: aprobado por Horacio el 2027-01-02 ([D-207](../../07-audit/decision-log.md#d-207)) · [plan](../plans/2027-01-02-unlocked-tags.md) · Frente B, Horacio · Fuentes: [D-205](../../07-audit/decision-log.md#d-205), [D-199](../../07-audit/decision-log.md#d-199), [D-026](../../07-audit/decision-log.md#d-026), [I-63](../../07-audit/ideas.md#i-63), [creatures-plan](../../06-production/creatures-plan.md), [vertical-slice-spec](../../06-production/vertical-slice-spec.md)
 
 ## Intención
 
@@ -33,8 +33,9 @@ Todavía no conocés <button>. Buscá uno ya hecho y miralo por dentro.
 ## Reglas
 
 - **Resultado:** `Unsupported`, sin costo. Si el código está mal escrito, gana `SyntaxError`; si la pieza no existe en la slice, se mantiene el mensaje de hoy. Lo bloqueado se revisa antes que la Energy y los materiales.
+- **Lo que no se aprende mirando** (`class`, `type`, los demás `data-*`) no manda a buscar nada: «Todavía no conocés class. Por ahora no hace falta.»
 - **Varias piezas bloqueadas:** el mensaje nombra la primera: la etiqueta y después los atributos, en el orden escrito.
-- **Vista previa:** aplica la misma regla y muestra el mismo mensaje.
+- **Vista previa:** una línea con algo bloqueado no tiene vista previa, como hoy cualquier línea que no se puede aplicar. El mensaje aparece al aplicarla.
 - **Al morir:** el registro se conserva ([D-026](../../07-audit/decision-log.md#d-026)), igual que al rehacer la sala. Guardarlo entre partidas queda fuera.
 
 ## El botón del pasillo
