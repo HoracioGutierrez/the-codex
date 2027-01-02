@@ -106,6 +106,7 @@ impl Script {
                 Happened::BareDivCreated => self.push(LineId::BareDiv),
                 Happened::ButtonWithoutEffect { button, id } => self.wrong_button(button, &id),
                 Happened::CodeRun(result) => self.code_run(result),
+                Happened::PieceLearned => {}
             },
         }
     }
