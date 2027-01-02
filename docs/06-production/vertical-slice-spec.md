@@ -205,7 +205,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 
 | Borrador | Recorte |
 |---|---|
-| [editor-grammar](../05-technical/editor-grammar.md) | HTML: `button`, `div`, `p`, `span`; atributos `id`, `class`, `data-material`. Modo bloques + escritura libre. **Sin CSS ni JS** |
+| [editor-grammar](../05-technical/editor-grammar.md) | HTML: `button`, `div`, `p`, `span`; atributos `id`, `class`, `data-material` (cada pieza se usa después de verla, [D-207](../07-audit/decision-log.md#d-207)). Modo bloques + escritura libre. **Sin CSS ni JS** |
 | [world-api](../05-technical/world-api.md) | Solo internamente: el listener de la compuerta, la detección de visión de Naranjoso y los resultados de estado. El jugador no escribe JS |
 | [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, agua, arena, ceniza, fuego, humo; el bloque débil es un objeto de piedra ([D-183](../07-audit/decision-log.md#d-183)) |
 | Estados de resultado | `SyntaxError`, `Denied`, `Applied`, `NoEffect`, `Unsupported` |

@@ -13,7 +13,7 @@ Un atributo es un dato extra que se escribe dentro de la etiqueta de apertura, c
 <button id="luz">
 
 ## En el juego
-Podés escribir id, class, type y data-*. Cualquier otro atributo da Unsupported: el Hacker Mode todavía no lo entiende.
+Podés escribir los atributos que ya viste en un objeto: por ahora, id y data-material. Cualquier otro da Unsupported.
 
 ## Errores frecuentes
 Olvidar las comillas del valor, o poner el atributo en la etiqueta de cierre.

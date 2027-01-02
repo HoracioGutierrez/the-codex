@@ -95,6 +95,28 @@ pub fn catalog() -> Catalog {
 mod tests {
     use super::*;
 
+    /// Lo que las entradas dicen que se puede escribir es lo que se puede aprender (D-207).
+    #[test]
+    fn the_writable_attributes_are_the_ones_that_can_be_learned() {
+        let catalog = catalog();
+        let text = |id: &str| {
+            let entry = catalog.get(id).unwrap();
+            entry
+                .sections
+                .iter()
+                .map(|(_, body)| body.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        for id in ["html.attribute", "result.unsupported"] {
+            let body = text(id);
+            assert!(!body.contains("class, type"), "{id}: {body}");
+            assert!(body.contains("id y data-material"), "{id}: {body}");
+            assert!(body.contains("ya viste en un objeto"), "{id}: {body}");
+        }
+        assert!(text("html.data-attribute").contains("solo data-material"));
+    }
+
     #[test]
     fn every_embedded_entry_parses() {
         assert!(Catalog::from_sources(&SOURCES).is_ok());
