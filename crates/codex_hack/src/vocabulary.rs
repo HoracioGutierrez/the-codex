@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use codex_core::{Discovered, Happened, HtmlPiece, HtmlSource, Inspected, Unscanned, Vocabulary};
-use codex_html::{TokenKind, highlight};
+use codex_html::{Element, TokenKind, highlight};
 
 use crate::{HackMode, editor::apply_code};
 
@@ -49,6 +49,29 @@ fn codex_entry(piece: HtmlPiece) -> &'static str {
         HtmlPiece::Id => "html.id",
         HtmlPiece::DataMaterial => "html.data-attribute",
     }
+}
+
+/// Por qué no se puede escribir `element`: la primera pieza que falta, primero la etiqueta y
+/// después los atributos en el orden escrito. `None` si el jugador las conoce todas.
+pub(crate) fn locked_message(element: &Element, known: &Vocabulary) -> Option<String> {
+    let find =
+        |name: &str| format!("Todavía no conocés {name}. Buscá uno ya hecho y miralo por dentro.");
+    if let Some(piece) = HtmlPiece::from_tag(&element.tag)
+        && !known.knows(piece)
+    {
+        return Some(find(&format!("<{}>", element.tag)));
+    }
+    element
+        .attrs
+        .iter()
+        .find_map(|(name, _)| match HtmlPiece::from_attr(name) {
+            Some(piece) if known.knows(piece) => None,
+            Some(_) => Some(find(name)),
+            // Lo que no se aprende mirando no manda a buscar nada.
+            None => Some(format!(
+                "Todavía no conocés {name}. Por ahora no hace falta."
+            )),
+        })
 }
 
 /// El objeto marcado, si ya está ubicado.
