@@ -21,10 +21,12 @@ mod scanner;
 #[cfg(test)]
 mod testing;
 mod theme;
+mod vocabulary;
 mod wrap;
 
 pub use editor::Energy;
 pub use theme::HackFont;
+pub use vocabulary::pieces_in;
 pub use wrap::wrap_words;
 
 use codex_core::Simulation;
@@ -56,6 +58,7 @@ impl Plugin for HackPlugin {
                 hand::HandPlugin,
                 hud::HudPlugin,
             ))
+            .add_plugins(vocabulary::VocabularyPlugin)
             .add_systems(
                 PreUpdate,
                 (

@@ -280,7 +280,8 @@ mod tests {
             )))
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
-            .add_plugins(HackPlugin);
+            .add_plugins(HackPlugin)
+            .insert_resource(codex_core::Vocabulary::all());
         app.update();
         app
     }
