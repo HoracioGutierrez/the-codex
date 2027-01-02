@@ -45,7 +45,7 @@
 
 ---
 
-### Tarea 1: el registro compartido
+### Task 1: el registro compartido
 
 **Archivos:** crear `crates/codex_core/src/vocabulary.rs`; modificar `crates/codex_core/src/lib.rs`.
 
@@ -92,7 +92,7 @@ fn all_knows_every_piece() {
 - [ ] **Paso 4:** `cargo test -p codex_core vocabulary` pasa y `cargo check --workspace --all-targets` no da errores por la variante nueva.
 - [ ] **Paso 5:** commit `N-4: registro compartido de piezas de HTML`.
 
-### Tarea 2: aprender del objeto elegido
+### Task 2: aprender del objeto elegido
 
 **Archivos:** crear `crates/codex_hack/src/vocabulary.rs`; modificar `crates/codex_hack/src/lib.rs` y `testing.rs`.
 
@@ -143,7 +143,7 @@ Con `testing::app()` y `Vocabulary::default()` insertado antes de abrir, poniend
 - [ ] **Paso 5:** `cargo test -p codex_hack` pasa completo.
 - [ ] **Paso 6:** commit `N-4: mirar un objeto enseña sus piezas`.
 
-### Tarea 3: exigir la pieza al escribir
+### Task 3: exigir la pieza al escribir
 
 **Archivos:** modificar `crates/codex_hack/src/vocabulary.rs`, `editor.rs` y `preview.rs`.
 
@@ -220,7 +220,7 @@ Con la aplicación montada:
 - [ ] **Paso 5:** `cargo test -p codex_hack` pasa completo.
 - [ ] **Paso 6:** commit `N-4: una pieza sin desbloquear no se puede escribir`.
 
-### Tarea 4: la frase de NAVI
+### Task 4: la frase de NAVI
 
 **Archivos:** modificar `crates/codex_navi/src/lines.rs` y `script.rs`.
 
@@ -247,7 +247,7 @@ fn the_first_piece_is_told_once() {
 - [ ] **Paso 4:** `cargo test -p codex_navi` pasa, incluidas las pruebas de tamaño.
 - [ ] **Paso 5:** commit `N-4: NAVI comenta la primera pieza leída`.
 
-### Tarea 5: el botón del pasillo y el recorrido completo
+### Task 5: el botón del pasillo y el recorrido completo
 
 **Archivos:** modificar `crates/codex_world/src/lib.rs` y `crates/codex_game/src/main.rs`.
 
@@ -272,7 +272,7 @@ Desde el arranque (`x = -400`) queda a 130 px, dentro de los 280 del Scanner: es
 - [ ] **Paso 5:** `cargo test --workspace --locked` pasa. Si otra prueba dependía de no tener nada al alcance, mover al jugador en ella, no el botón.
 - [ ] **Paso 6:** commit `N-4: el botón ya hecho del pasillo`.
 
-### Tarea 6: cierre
+### Task 6: cierre
 
 - [ ] **Paso 1:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked` sin avisos y `cargo test --workspace --locked`.
 - [ ] **Paso 2:** `cargo run --locked -p codex_game` y probar a mano: el botón se ve a oscuras; al inspeccionarlo habla NAVI y avisa el Codex; una línea con `class` muestra su mensaje entero, sin cortarse.
