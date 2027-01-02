@@ -8,6 +8,7 @@ Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se
 - **Se vio:** un botón que cae sobre la arena queda **siempre derecho**, flotando a un píxel, sin acomodarse ni inclinarse. En una pendiente no resbala. (Arturo, 2026-12-19, con B1 ya andando)
 - **Por qué:** B1 es solo vertical a propósito (`objects.rs`): sin movimiento lateral, sin rotación y sin fricción. Está en «Lo que falta» de los objetos en [body-material-interaction](../03-systems/body-material-interaction.md#32-objetos-caja-cofre-mímico-botones-y-div-creados).
 - **Cómo seguir:** movimiento lateral con fricción contra la arena (resbalar por la pendiente según el ángulo), y quizá rotación o apoyo en dos puntos para que se asiente. Es parte de [I-35](../07-audit/ideas.md#i-35); hay que decidir si los objetos rotan o se deslizan derechos (costo y arte de un sprite rotado).
+- **Nota (Arturo, 2027-01-02):** cuando se haga esto, los **huesos del Esqueleto** entran en la misma tabla: hoy caen derechos desde cualquier ángulo ([I-71](../07-audit/ideas.md#i-71)).
 
 <a id="k-05"></a>
 ## K-05 · El agua no se comporta como agua con los cuerpos
