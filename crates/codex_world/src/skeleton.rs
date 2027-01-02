@@ -57,6 +57,11 @@ const PILE_HALF_H: f32 = 20.;
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
 /// Lo que le queda al desarmarse: la caída y después el descanso en la pila.
 const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
+/// Cuánto del descanso en la pila se ahorra si le llegan **todos** los huesos: la mitad. Cada hueso
+/// que llega a la pila ahorra una parte igual. **Provisorio.**
+const BONE_REARM_SAVING: f32 = 0.5;
+/// Lo que ahorra cada hueso que llega a la pila, en segundos: 0,4 s con los valores actuales.
+const BONE_REARM_BONUS: f32 = CRUMBLE_SECS * BONE_REARM_SAVING / SKELETON_BONES as f32;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
 /// Huesos que lleva armado ([D-199](../../../docs/07-audit/decision-log.md#d-199)). **Provisorio:**
@@ -720,6 +725,10 @@ pub(crate) fn pick_up_bones(
             ) {
                 s.bones += 1;
                 commands.entity(bone).despawn();
+                // A la pila, cada hueso que llega le acorta el descanso (nunca por debajo de cero).
+                if let Pose::Crumbled(left) = s.pose {
+                    s.pose = Pose::Crumbled((left - BONE_REARM_BONUS).max(0.));
+                }
             }
         }
     }
@@ -1947,6 +1956,86 @@ mod tests {
         let x = loose_bone_at(&mut app).x;
         run(&mut app, 120);
         assert_eq!(loose_bone_at(&mut app).x, x);
+    }
+
+    /// Cada hueso que llega a la pila le acorta el descanso 0,4 s.
+    #[test]
+    fn each_bone_that_reaches_the_pile_shortens_its_rest() {
+        assert!((BONE_REARM_BONUS - 0.4).abs() < 1e-6);
+        let mut app = skeleton_missing_a_bone(-140.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(10.));
+        let body = skeleton(&mut app).1;
+        for _ in 0..3 {
+            drop_loose_bone(&mut app, body);
+        }
+        app.update();
+        let Pose::Crumbled(left) = skeleton(&mut app).0 else {
+            panic!("tenía que seguir en la pila");
+        };
+        // 3 huesos × 0,4 s y un cuadro de 0,05 s.
+        assert!(
+            (left - (10. - 3. * 0.4 - TEST_FRAME_SECS)).abs() < 0.02,
+            "{left}"
+        );
+    }
+
+    /// Con todos los huesos ahorra la mitad del descanso, y ni un hueso más.
+    #[test]
+    fn with_all_its_bones_the_rest_is_cut_in_half() {
+        let rest = |arriving: usize| {
+            let mut app = skeleton_missing_a_bone(-140.);
+            set_bones(&mut app, 0);
+            set_pose(&mut app, Pose::Crumbled(CRUMBLE_SECS));
+            let body = skeleton(&mut app).1;
+            for i in 0..arriving {
+                drop_loose_bone(&mut app, body + i as f32);
+            }
+            for frame in 0..400 {
+                app.update();
+                if !matches!(skeleton(&mut app).0, Pose::Crumbled(_)) {
+                    return frame as f32 * TEST_FRAME_SECS;
+                }
+            }
+            panic!("nunca se rearmó");
+        };
+        let alone = rest(0);
+        let all = rest(SKELETON_BONES as usize);
+        assert!((alone - CRUMBLE_SECS).abs() < 0.2, "sin huesos: {alone} s");
+        assert!((all - CRUMBLE_SECS / 2.).abs() < 0.2, "con todos: {all} s");
+    }
+
+    /// El ahorro no lo deja con descanso negativo: se rearma y punto.
+    #[test]
+    fn the_saving_never_pushes_the_rest_below_zero() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(0.1));
+        let body = skeleton(&mut app).1;
+        drop_loose_bone(&mut app, body);
+        app.update();
+        match skeleton(&mut app).0 {
+            Pose::Crumbled(left) => assert!(left >= 0., "descanso negativo: {left}"),
+            Pose::Rearm(_) => {}
+            other => panic!("pose inesperada: {other:?}"),
+        }
+        run(&mut app, 30);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+    }
+
+    /// Un Esqueleto vivo que recoge un hueso no acorta nada: no tiene descanso.
+    #[test]
+    fn a_living_skeleton_picking_up_a_bone_does_not_change_its_pose() {
+        let mut app = calm_skeleton();
+        set_bones(&mut app, 3);
+        let body = skeleton(&mut app).1;
+        drop_loose_bone(&mut app, body);
+        run(&mut app, 2);
+        assert_eq!(bones_of(&mut app), 4);
+        assert!(!matches!(
+            skeleton(&mut app).0,
+            Pose::Crumbled(_) | Pose::Rearm(_)
+        ));
     }
 
     /// Un Esqueleto vivo no llama a los huesos: nadie los junta mientras pelea.
