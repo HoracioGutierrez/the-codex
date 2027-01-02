@@ -7,6 +7,7 @@ mod code_view;
 mod console;
 mod editor;
 mod feedback;
+mod frame;
 mod hand;
 mod hud;
 mod input;
@@ -25,6 +26,7 @@ mod vocabulary;
 mod wrap;
 
 pub use editor::Energy;
+pub use frame::FOOTER_TOP;
 pub use theme::HackFont;
 pub use vocabulary::pieces_in;
 pub use wrap::wrap_words;
@@ -58,7 +60,7 @@ impl Plugin for HackPlugin {
                 hand::HandPlugin,
                 hud::HudPlugin,
             ))
-            .add_plugins(vocabulary::VocabularyPlugin)
+            .add_plugins((vocabulary::VocabularyPlugin, frame::FramePlugin))
             .add_systems(
                 PreUpdate,
                 (

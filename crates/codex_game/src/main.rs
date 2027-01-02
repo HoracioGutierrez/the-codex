@@ -1010,6 +1010,15 @@ mod tests {
             app.world().resource::<Vocabulary>().knows(piece)
         }
 
+        /// El `<footer>` del marco de documento empieza donde está el piso de la sala.
+        #[test]
+        fn the_footer_tag_sits_on_the_floor() {
+            assert_eq!(
+                codex_hack::FOOTER_TOP,
+                crate::SCENE_HEIGHT / 2. - codex_world::FLOOR_TOP
+            );
+        }
+
         #[test]
         fn every_mechanism_can_be_solved_with_what_is_in_sight() {
             let mut app = beginner_scene();

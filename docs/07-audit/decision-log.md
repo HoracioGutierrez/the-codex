@@ -1930,3 +1930,13 @@
 - Alternativas descartadas: mostrar el botón en la compuerta o en el panel de luz (regala la respuesta); que `button` venga desbloqueado (contradice D-205).
 - Confirma: Horacio (2027-01-02). **Falta que lo vea Arturo**, porque el botón del pasillo es un objeto del mundo y la frase de NAVI pasa por su revisión.
 - Documentos: [diseño](../superpowers/specs/2027-01-02-unlocked-tags-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-208"></a>
+
+## D-208 — La pantalla se ve como un documento al abrir el Hacker Mode
+- Fecha: 2027-01-02
+- Decisión: con el Hacker Mode abierto, la pantalla entera se marca como `<body>`, la franja de corazones y barras como `<header>`, el espacio donde está el personaje como `<main>` y el piso como `<footer>`.
+- Motivo: que desde el principio se vea que el mundo es un documento y que cada cosa en él puede ser un elemento de HTML.
+- Alcance: es solo dibujo. Esas cuatro etiquetas no se escriben, no se desbloquean y no abren entradas del Codex.
+- Confirma: Horacio (2027-01-02).
+- Documentos: [hacker-mode](../03-systems/hacker-mode.md#la-pantalla-como-documento).

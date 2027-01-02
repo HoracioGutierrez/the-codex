@@ -57,6 +57,19 @@ La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre l
 
 Algunas propiedades no se revelan de entrada: pueden requerir una **herramienta de inspección más avanzada** [03 §10].
 
+## La pantalla como documento
+
+Con el modo abierto, la pantalla muestra sus partes con las etiquetas de una página ([D-208](../07-audit/decision-log.md#d-208)):
+
+| Etiqueta | Qué marca |
+|---|---|
+| `<body>` | La pantalla entera |
+| `<header>` | La franja de corazones y barra de Energy |
+| `<main>` | El espacio donde está el personaje |
+| `<footer>` | El piso, bajo la consola |
+
+Es solo dibujo: no se escriben ni se desbloquean.
+
 ## Etiquetas y atributos desbloqueados
 
 Para escribir una pieza de HTML, el jugador primero la ve en un objeto ya hecho ([D-205](../07-audit/decision-log.md#d-205), [D-207](../07-audit/decision-log.md#d-207)).
