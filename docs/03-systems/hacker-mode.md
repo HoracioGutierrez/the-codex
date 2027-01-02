@@ -57,6 +57,17 @@ La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre l
 
 Algunas propiedades no se revelan de entrada: pueden requerir una **herramienta de inspección más avanzada** [03 §10].
 
+## Etiquetas y atributos desbloqueados
+
+Para escribir una pieza de HTML, el jugador primero la ve en un objeto ya hecho ([D-205](../07-audit/decision-log.md#d-205), [D-207](../07-audit/decision-log.md#d-207)).
+
+- **Se aprenden** al inspeccionar un objeto cuyo HTML las muestra: `button`, `div`, `id` y `data-material`. Lo oculto no enseña nada.
+- **El primer `button`** es el botón ya hecho del pasillo; la caja de madera enseña `div`, `id` y `data-material`.
+- **Sin desbloquear**, la línea da `Unsupported`, no crea nada y no gasta Energy. La vista previa no aparece.
+- `class`, `type` y los demás `data-*` siguen bloqueados hasta que algo los enseñe.
+- La primera vez, NAVI lo comenta; el Codex avisa de cada entrada nueva.
+- Lo aprendido se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)); no se guarda entre partidas.
+
 ## Conexión código ↔ mundo [05 §8]
 
 - Al seleccionar una **línea de código**, resaltar el objeto afectado.

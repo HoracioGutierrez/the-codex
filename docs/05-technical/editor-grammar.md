@@ -7,8 +7,9 @@
 1. **Sintaxis real**: todo lo que se escribe es HTML, CSS o JS válido y funciona igual en un navegador, salvo lo que está bajo `world.*` ([D-009](../07-audit/decision-log.md#d-009)).
 2. **Subconjunto que crece**: cada mundo **agrega** gramática; nada se quita.
 3. **Fuera del subconjunto ≠ error**: lo real que todavía no se habilitó devuelve `Unsupported` con un mensaje del tipo "todavía no sabés cómo funciona esto" (nunca `SyntaxError`, porque el código es válido).
-4. **El modo del editor también progresa** ([escalera A–F](../02-pedagogy/philosophy.md#escalera-de-interacción-con-código)): bloques guiados → completar fragmentos → escritura libre. Cada concepto nuevo empieza guiado aunque el jugador ya escriba libre en los anteriores.
-5. **Sala = documento** ([D-010](../07-audit/decision-log.md#d-010)): el código siempre actúa sobre el documento de la sala actual.
+4. **Habilitado no es desbloqueado**: en World 1, además, cada etiqueta y atributo hay que haberlo visto en un objeto ya hecho; si no, da `Unsupported` ([hacker-mode](../03-systems/hacker-mode.md#etiquetas-y-atributos-desbloqueados)).
+5. **El modo del editor también progresa** ([escalera A–F](../02-pedagogy/philosophy.md#escalera-de-interacción-con-código)): bloques guiados → completar fragmentos → escritura libre. Cada concepto nuevo empieza guiado aunque el jugador ya escriba libre en los anteriores.
+6. **Sala = documento** ([D-010](../07-audit/decision-log.md#d-010)): el código siempre actúa sobre el documento de la sala actual.
 
 ## Resumen por mundo
 
