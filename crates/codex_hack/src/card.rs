@@ -8,7 +8,10 @@ use crate::scanner::Selection;
 use crate::theme::*;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use codex_core::{HtmlSource, Inspectable, Inspected, ListenerScript, Player, Stamina, Unscanned};
+use codex_core::{
+    HtmlSource, Inspectable, Inspected, ListenEvent, ListenerScript, Listens, Player, Stamina,
+    Unscanned,
+};
 use codex_html::TokenKind;
 
 /// Caracteres por renglón de HTML.
@@ -39,6 +42,10 @@ pub(crate) struct CardData;
 /// `1 de 5`: el lugar del objeto en el orden de `↑ ↓`.
 #[derive(Component)]
 pub(crate) struct CardPosition;
+
+/// Lo que dice un mecanismo: qué `id` escucha y qué hace con su evento.
+#[derive(Component)]
+pub(crate) struct CardLinks;
 
 /// Un tramo de la línea de la tarjeta al objeto.
 #[derive(Component)]
@@ -142,6 +149,8 @@ pub(crate) struct Content {
     html: Vec<Vec<(String, TokenKind)>>,
     data: String,
     position: String,
+    /// Lo que escucha un mecanismo y lo que hace; vacío en lo demás.
+    links: Vec<String>,
 }
 
 impl Content {
@@ -163,11 +172,17 @@ impl Content {
             .chain([last + 3 + self.position.chars().count()])
             .max()
             .unwrap_or(0);
-        let width =
-            (widest(&self.html) as f32 * size * ADVANCE).max(data as f32 * DATA_SIZE * ADVANCE);
+        let links = self
+            .links
+            .iter()
+            .map(|l| l.chars().count())
+            .max()
+            .unwrap_or(0);
+        let width = (widest(&self.html) as f32 * size * ADVANCE)
+            .max(data.max(links) as f32 * DATA_SIZE * ADVANCE);
         let height = self.html.len() as f32 * size * LEADING
             + RULE
-            + self.data.lines().count() as f32 * DATA_SIZE * LEADING;
+            + (self.links.len() + self.data.lines().count()) as f32 * DATA_SIZE * LEADING;
         (Vec2::new(width, height) + Vec2::splat(2. * (PADDING + BORDER_PX))).ceil()
     }
 }
@@ -185,6 +200,8 @@ fn content(
     html: Option<&HtmlSource>,
     script: bool,
     position: Option<(usize, usize)>,
+    listens: Option<&Listens>,
+    event: Option<&ListenEvent>,
 ) -> Content {
     let html = match html {
         Some(source) => codex_html::layout(&source.0, COLS),
@@ -198,7 +215,13 @@ fn content(
         data.push_str("   ");
         data.push_str(UNREADABLE_SCRIPT);
     }
+    let links = listens
+        .map(|listens| format!("escucha id=\"{}\"", listens.0))
+        .into_iter()
+        .chain(event.map(|e| format!("{} → {}", e.event, e.action)))
+        .collect();
     Content {
+        links,
         entity,
         html,
         data,
@@ -249,6 +272,15 @@ fn spawn_card(mut commands: Commands, font: Res<HackFont>) {
                 BackgroundColor(DATA_BORDER),
             ));
             card.spawn((
+                CardLinks,
+                label("", DATA_SIZE, MISSING, font),
+                TextLayout::new_with_no_wrap(),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+            ));
+            card.spawn((
                 CardData,
                 label("", DATA_SIZE, VALUE, font),
                 TextLayout::new_with_no_wrap(),
@@ -271,6 +303,8 @@ pub(crate) type Selected<'a> = (
     &'a Inspectable,
     Option<&'a HtmlSource>,
     Has<ListenerScript>,
+    Option<&'a Listens>,
+    Option<&'a ListenEvent>,
 );
 
 /// Escribe la tarjeta y la ubica. Solo cuando cambia lo que dice.
@@ -288,15 +322,17 @@ pub(crate) fn draw_card(
     mut joined: Local<Option<Rect>>,
     mut card: Single<&mut Node, With<CardRoot>>,
     html_text: Single<Entity, With<CardHtml>>,
-    mut data: Single<&mut Text, (With<CardData>, Without<CardPosition>)>,
-    mut position: Single<&mut Text, (With<CardPosition>, Without<CardData>)>,
+    mut data: Single<&mut Text, (With<CardData>, Without<CardPosition>, Without<CardLinks>)>,
+    mut position: Single<&mut Text, (With<CardPosition>, Without<CardData>, Without<CardLinks>)>,
+    mut links: Single<(&mut Text, &mut Node), (With<CardLinks>, Without<CardRoot>)>,
     lines: Query<Entity, With<CardLine>>,
 ) {
     let next = (*mode == HackMode::Open)
         .then(|| selected.single().ok())
         .flatten()
-        .map(|(entity, object, html, script)| {
-            content(entity, object, html, script, selection.position())
+        .map(|(entity, object, html, script, listens, event)| {
+            let position = selection.position();
+            content(entity, object, html, script, position, listens, event)
         });
     let anchor = next.as_ref().and_then(|next| scene.object(next.entity));
     if *shown == next {
@@ -318,6 +354,8 @@ pub(crate) fn draw_card(
     let Some(next) = next else {
         card.display = Display::None;
         area.0 = None;
+        links.0.0.clear();
+        links.1.display = Display::None;
         *shown = None;
         return;
     };
@@ -338,6 +376,12 @@ pub(crate) fn draw_card(
     });
     data.0.clone_from(&next.data);
     position.0.clone_from(&next.position);
+    links.0.0 = next.links.join("\n");
+    links.1.display = if next.links.is_empty() {
+        Display::None
+    } else {
+        Display::Flex
+    };
 
     let card_size = next.size();
     let middle = Rect::from_center_size(AREA.center(), Vec2::ZERO);

@@ -1940,3 +1940,13 @@
 - Alcance: es solo dibujo. Esas cuatro etiquetas no se escriben, no se desbloquean y no abren entradas del Codex.
 - Confirma: Horacio (2027-01-02).
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md#la-pantalla-como-documento).
+
+<a id="d-209"></a>
+
+## D-209 — En el Hacker Mode se alcanza toda la sala, y lo del mecanismo va en su tarjeta
+- Fecha: 2027-01-02
+- Decisión: con el modo abierto se puede inspeccionar y editar cualquier objeto visible de la sala. `escucha id="…"` y `click → abrir` se muestran dentro de la tarjeta del mecanismo, sin carteles sueltos ni línea punteada.
+- Alcance: coincide con «alcance = sala» de [D-012](#d-012). Lo oculto y lo no escaneado siguen fuera ([D-153](#d-153)); con el modo cerrado se sigue marcando solo lo cercano.
+- Cambia: lo que [D-206](#d-206) dejaba limitado al alcance del Scanner.
+- Confirma: Horacio (2027-01-02).
+- Documentos: [hacker-mode](../03-systems/hacker-mode.md#la-tarjeta-las-conexiones-y-los-nombres).

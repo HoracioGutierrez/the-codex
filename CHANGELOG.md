@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **El Hacker Mode alcanza toda la sala** ([D-209](docs/07-audit/decision-log.md#d-209)): `↑` y `↓` recorren todos los objetos visibles. `escucha` y `click → abrir` pasan a la tarjeta del mecanismo.
+
 ### Añadido
 - **La pantalla se ve como un documento** ([D-208](docs/07-audit/decision-log.md#d-208)): al abrir el Hacker Mode aparecen los recuadros `<body>`, `<header>`, `<main>` y `<footer>`. Es solo dibujo.
 - **Las etiquetas y los atributos se desbloquean al verlos** (N-4 del [plan de criaturas](docs/06-production/creatures-plan.md), [D-205](docs/07-audit/decision-log.md#d-205), [D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden al inspeccionar un objeto que los muestra. Escribir algo sin desbloquear da `Unsupported` y no gasta Energy; `class`, `type` y los demás `data-*` dejan de aceptarse. Un **botón ya hecho** cerca del arranque enseña `button`, y NAVI comenta la primera pieza leída. Lo aprendido se conserva al morir.

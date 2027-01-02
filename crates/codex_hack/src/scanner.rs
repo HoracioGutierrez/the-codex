@@ -9,8 +9,8 @@ use crate::{
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player, Unscanned};
 
-/// Distancia máxima, en píxeles de mundo, a la que el Scanner alcanza un objeto (R-04, D-012).
-/// Valor provisional: se afina jugando.
+/// Distancia máxima, en píxeles de mundo, a la que se marca un objeto con el modo cerrado. Con el
+/// modo abierto el alcance es toda la sala (D-012, D-209). Valor provisional: se afina jugando.
 pub const SCAN_RADIUS: f32 = 280.;
 
 /// Grosor del contorno en píxeles de pantalla: 1 px del canvas de 320×180 ampliado ×3.
@@ -46,7 +46,7 @@ fn step(len: usize, cursor: usize, delta: i32) -> usize {
     (cursor as i32 + delta).rem_euclid(len as i32) as usize
 }
 
-/// Objetos al alcance, del más cercano al más lejano, y cuál de ellos está seleccionado.
+/// Objetos que se pueden elegir, del más cercano al más lejano, y cuál de ellos está seleccionado.
 #[derive(Resource, Default)]
 pub(crate) struct Selection {
     ranked: Vec<Entity>,
@@ -75,6 +75,9 @@ impl Plugin for ScannerPlugin {
                 Update,
                 (
                     scan.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
+                    reach_the_room
+                        .run_if(resource_changed::<HackMode>)
+                        .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     cycle.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     select_created
                         .after(apply_code)
@@ -115,13 +118,14 @@ type Pickable<'a> = (
     Option<&'a Visibility>,
 );
 
-/// Ordena los objetos al alcance del jugador y marca el más cercano. Sin jugador no toca nada.
+/// Ordena los objetos a `radius` o menos del jugador y marca el más cercano. Sin jugador no toca nada.
 fn refresh(
     commands: &mut Commands,
     selection: &mut Selection,
     player: &Query<&Transform, With<Player>>,
     objects: &Query<Pickable>,
     current: &Query<Entity, With<Inspected>>,
+    radius: f32,
 ) {
     let Ok(player) = player.single() else {
         return;
@@ -135,7 +139,7 @@ fn refresh(
             (entity, transform.translation.truncate(), &*object.id)
         })
         .collect();
-    let ranked = rank(player.translation.truncate(), SCAN_RADIUS, &items);
+    let ranked = rank(player.translation.truncate(), radius, &items);
     mark(commands, ranked.first().copied(), current);
     selection.ranked = ranked;
     selection.cursor = 0;
@@ -149,7 +153,32 @@ fn scan(
     objects: Query<Pickable>,
     current: Query<Entity, With<Inspected>>,
 ) {
-    refresh(&mut commands, &mut selection, &player, &objects, &current);
+    refresh(
+        &mut commands,
+        &mut selection,
+        &player,
+        &objects,
+        &current,
+        SCAN_RADIUS,
+    );
+}
+
+/// Al abrir el modo entra a la lista todo objeto visible de la sala, esté donde esté.
+fn reach_the_room(
+    mut commands: Commands,
+    mut selection: ResMut<Selection>,
+    player: Query<&Transform, With<Player>>,
+    objects: Query<Pickable>,
+    current: Query<Entity, With<Inspected>>,
+) {
+    refresh(
+        &mut commands,
+        &mut selection,
+        &player,
+        &objects,
+        &current,
+        f32::INFINITY,
+    );
 }
 
 /// Con el modo abierto, `↑` y `↓` pasan al objeto anterior o siguiente de los que había al abrir.
@@ -833,6 +862,26 @@ mod tests {
             object(&mut app, "FAR", SCAN_RADIUS + 1.);
             app.update();
             assert!(marked(&mut app).is_empty());
+        }
+
+        /// Con el modo cerrado manda la cercanía; al abrirlo entra toda la sala (D-209).
+        #[test]
+        fn opening_reaches_every_visible_object_in_the_room() {
+            let mut app = app();
+            player(&mut app, 0.);
+            object(&mut app, "FAR", SCAN_RADIUS * 3.);
+            let hidden = object(&mut app, "SECRET", 10.);
+            app.world_mut()
+                .entity_mut(hidden)
+                .insert(Visibility::Hidden);
+            let unscanned = object(&mut app, "UNSEEN", 20.);
+            app.world_mut().entity_mut(unscanned).insert(Unscanned);
+            app.update();
+            assert!(marked(&mut app).is_empty());
+            tap(&mut app, &[KeyCode::Tab]);
+            app.update();
+            assert_eq!(marked(&mut app), vec!["FAR"]);
+            assert_eq!(app.world().resource::<Selection>().position(), Some((1, 1)));
         }
 
         #[test]
