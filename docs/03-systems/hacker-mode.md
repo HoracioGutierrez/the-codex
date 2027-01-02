@@ -118,5 +118,4 @@ Cualquier opción respeta: nunca en Mastery, nunca sobre The Codex ni sobre el j
 ## Pendiente
 
 - **Root Access F**: en pausa, ver [ideas](../07-audit/ideas.md)
-- ¿Alcance de selección? ¿Puedo inspeccionar/modificar un objeto fuera de pantalla, detrás de una pared, en otra sala? — [R-04](../07-audit/game-breaking-risks.md#r-04)
 - ¿Los niveles de acceso son **del jugador** (skills globales) o **del objeto** (cada objeto tiene un nivel de protección)? Probablemente ambos: el jugador tiene un nivel, el objeto requiere un nivel.
