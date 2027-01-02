@@ -13,11 +13,20 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - **La pantalla se ve como un documento** ([D-208](docs/07-audit/decision-log.md#d-208)): al abrir el Hacker Mode aparecen los recuadros `<body>`, `<header>`, `<main>` y `<footer>`. Es solo dibujo.
 - **Las etiquetas y los atributos se desbloquean al verlos** (N-4 del [plan de criaturas](docs/06-production/creatures-plan.md), [D-205](docs/07-audit/decision-log.md#d-205), [D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden al inspeccionar un objeto que los muestra. Escribir algo sin desbloquear da `Unsupported` y no gasta Energy; `class`, `type` y los demás `data-*` dejan de aceptarse. Un **botón ya hecho** cerca del arranque enseña `button`, y NAVI comenta la primera pieza leída. Lo aprendido se conserva al morir.
 
+### Documentación
+- **Las primeras etiquetas y dónde se ven** ([D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden en objetos ya hechos, y el primer `button` está en el pasillo oscuro. Horacio confirma [D-205](docs/07-audit/decision-log.md#d-205). Incluye el [diseño de N-4](docs/superpowers/specs/2027-01-02-unlocked-tags-design.md).
+
+## [0.35.0] - 2027-01-02
+
+### Añadido
+- **Los huesos sueltos vuelven a la pila del Esqueleto** (E-4 del [plan de criaturas](docs/06-production/creatures-plan.md), propuesta provisoria): cuando el Esqueleto **se desarma**, los huesos que tiró y lo **ven** (a menos de 240 px y sin un muro alto de por medio) **dan saltitos hacia la pila** (unos 3 s desde el borde del alcance) y se suman al llegar. Los que no lo ven o no pueden pasar **se quedan** donde están, por si el jugador los necesita. El Esqueleto **vivo no los llama**, así que lanzar sigue costando un hueso, pero sí puede juntar los que toca. **Cada hueso que llega le acorta el descanso 0,4 s** (con los 5, de 4 s a 2 s) y **al rearmarse tiene siempre los 5**. Los huesos sueltos no se esfuman por tiempo ni porque el Esqueleto muera: solo el más viejo cuando hay más de 20 en el mundo.
 ### Corregido
 - **El hueso suelto del Esqueleto ya no atraviesa la arena** (K-06): se apoya en la superficie de un montón de arena o ceniza, sube a la superficie si quedó metido y, si se va la arena que lo sostenía, vuelve a caer; también cae rápido sin clavarse.
 
 ### Documentación
-- **Las primeras etiquetas y dónde se ven** ([D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden en objetos ya hechos, y el primer `button` está en el pasillo oscuro. Horacio confirma [D-205](docs/07-audit/decision-log.md#d-205). Incluye el [diseño de N-4](docs/superpowers/specs/2027-01-02-unlocked-tags-design.md), todavía sin programar.
+- **El Coloso de huesos** ([I-70](docs/07-audit/ideas.md#i-70)): idea de un enemigo final que junta todos los cráneos y huesos en un solo cuerpo y se salta el tope de 5 huesos, como si NULL se lo hubiera quitado. Anotada sin decidir.
+- **Objetos y huesos que se acomodan al terreno** ([I-71](docs/07-audit/ideas.md#i-71)): que al caer no queden tiesos y entren en la futura tabla de gravedad de los objetos ([K-04](docs/06-production/known-issues.md#k-04)). Anotada sin decidir.
+- **Avance de [I-69](docs/07-audit/ideas.md#i-69):** los huesos van a la pila solo al desarmarse; que se puedan agarrar, tirar o moler en polvo sigue sin decidir.
 
 ## [0.34.0] - 2027-01-01
 
@@ -552,7 +561,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.34.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.35.0...dev
+[0.35.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...v0.33.0
 [0.32.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...v0.32.1
