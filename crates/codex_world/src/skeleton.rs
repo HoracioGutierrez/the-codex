@@ -57,6 +57,11 @@ const PILE_HALF_H: f32 = 20.;
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
 /// Lo que le queda al desarmarse: la caída y después el descanso en la pila.
 const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
+/// Cuánto del descanso en la pila se ahorra si le llegan **todos** los huesos: la mitad. Cada hueso
+/// que llega a la pila ahorra una parte igual. **Provisorio.**
+const BONE_REARM_SAVING: f32 = 0.5;
+/// Lo que ahorra cada hueso que llega a la pila, en segundos: 0,4 s con los valores actuales.
+const BONE_REARM_BONUS: f32 = CRUMBLE_SECS * BONE_REARM_SAVING / SKELETON_BONES as f32;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
 /// Huesos que lleva armado ([D-199](../../../docs/07-audit/decision-log.md#d-199)). **Provisorio:**
@@ -168,6 +173,12 @@ pub(crate) struct Skeleton {
 pub(crate) struct LooseBone {
     /// Velocidad de caída, en px/s (negativa hacia abajo). 0 si está apoyado.
     vy: f32,
+    /// Velocidad horizontal mientras salta hacia el cuerpo, en px/s. 0 si está apoyado.
+    vx: f32,
+    /// Cuánto falta para el próximo saltito, en segundos.
+    pause: f32,
+    /// Cuánto hace que está suelto, en segundos: si hay demasiados sueltos, se esfuma el más viejo.
+    age: f32,
 }
 
 /// Un hueso en el aire.
@@ -520,6 +531,21 @@ fn settle(commands: &mut Commands, entity: Entity, at: Vec2) {
     ));
 }
 
+/// Impulso vertical de cada saltito del hueso hacia su cuerpo, en px/s. **Provisorio** (E-4).
+const BONE_HOP_VY: f32 = 220.;
+/// Velocidad horizontal de cada saltito, en px/s. Con las pausas da unos 80 px/s de avance, o sea que
+/// los 240 px de [`FETCH_RANGE`] se hacen en unos **3 s**, lo que pidió Arturo. **Provisorio.**
+const BONE_HOP_VX: f32 = 120.;
+/// Pausa entre saltitos, en segundos.
+const BONE_HOP_PAUSE: f32 = 0.25;
+/// A qué distancia del cuerpo el hueso deja de saltar: ya lo alcanza la mano, en píxeles.
+const BONE_HOP_REACH: f32 = 12.;
+
+/// Cuántos huesos sueltos como máximo hay en el mundo; pasado eso, se esfuma el más viejo, para no
+/// acumular entidades. **Provisorio.** Los huesos no se esfuman por tiempo ni porque el Esqueleto
+/// muera: se quedan, por si el jugador los quiere usar (I-69).
+const MAX_LOOSE_BONES: usize = 20;
+
 /// Cuánto más arriba del apoyo queda el centro del dibujo de un hueso suelto, en píxeles.
 const BONE_REST_LIFT: f32 = BONE_HALF.y + 8.;
 
@@ -567,12 +593,16 @@ const BONE_SINK_LIMIT: f32 = BONE_HALF.y * 2.;
 #[allow(clippy::type_complexity)]
 pub(crate) fn rest_bones(
     time: Res<Time>,
-    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Player>, Without<LooseBone>)>,
+    solids: RoomSolids,
     grid: Option<Res<SimGrid>>,
+    skeletons: Query<(&Skeleton, &Transform), Without<LooseBone>>,
     mut bones: Query<(&mut LooseBone, &mut Transform)>,
 ) {
     let dt = time.delta_secs().min(MAX_STEP);
     for (mut bone, mut transform) in &mut bones {
+        bone.age += dt;
+        // En el aire de un saltito, avanza hacia el cuerpo.
+        transform.translation.x += bone.vx * dt;
         // Si quedó metido en un sólido, no lo atraviesa: si apenas se hundió por arriba, sube y
         // queda sobre él; si se hundió más, sale por el costado más cercano.
         let inside = solids.iter().find(|(t, c)| {
@@ -610,6 +640,30 @@ pub(crate) fn rest_bones(
         if transform.translation.y <= rest + 0.5 {
             transform.translation.y = rest;
             bone.vy = 0.;
+            bone.vx = 0.;
+            bone.pause = (bone.pause - dt).max(0.);
+            // Apoyado, da un saltito hacia el cuerpo más cercano al que le falte algún hueso.
+            if bone.pause == 0. {
+                let me = transform.translation.x;
+                let (feet, centre) = (rest - BONE_REST_LIFT, rest);
+                // Solo acude al Esqueleto que acaba de desarmarse, dentro del alcance y sin nada
+                // sólido de por medio que le tape la vista: al vivo no le junta huesos.
+                let target = skeletons
+                    .iter()
+                    .filter(|(s, _)| {
+                        matches!(s.pose, Pose::Crumbled(_)) && s.bones < SKELETON_BONES
+                    })
+                    .map(|(_, t)| t.translation.x - me)
+                    .filter(|d| d.abs() <= FETCH_RANGE)
+                    .filter(|d| !view_blocked(&solids, me, me + d, feet, centre))
+                    .min_by(|a, b| a.abs().total_cmp(&b.abs()));
+                if let Some(d) = target.filter(|d| d.abs() > BONE_HOP_REACH) {
+                    bone.vy = BONE_HOP_VY;
+                    bone.vx = BONE_HOP_VX * d.signum();
+                    bone.pause = BONE_HOP_PAUSE;
+                    transform.translation.y += bone.vy * dt;
+                }
+            }
         } else {
             bone.vy -= BONE_GRAVITY * dt;
             transform.translation.y = (transform.translation.y + bone.vy * dt).max(rest);
@@ -617,16 +671,47 @@ pub(crate) fn rest_bones(
     }
 }
 
-/// Un Esqueleto armado al que le falta algún hueso recoge el que toca.
+/// Los sólidos del cuarto con los que se topa un hueso suelto.
+type RoomSolids<'w, 's> = Query<
+    'w,
+    's,
+    (&'static Transform, &'static Collider),
+    (With<Solid>, Without<Player>, Without<LooseBone>),
+>;
+
+/// Si algo sólido se interpone, a la altura del hueso, entre `from` y `to` (en x). Lo que queda a los
+/// pies del hueso (el piso donde está apoyado) no tapa la vista.
+fn view_blocked(solids: &RoomSolids, from: f32, to: f32, feet: f32, centre: f32) -> bool {
+    let (lo, hi) = (from.min(to), from.max(to));
+    solids.iter().any(|(t, c)| {
+        t.translation.x + c.half.x > lo
+            && t.translation.x - c.half.x < hi
+            && t.translation.y + c.half.y > feet + 2.
+            && t.translation.y - c.half.y < centre
+    })
+}
+
+/// Si hay más huesos sueltos que [`MAX_LOOSE_BONES`], se esfuman los más viejos.
+pub(crate) fn limit_loose_bones(mut commands: Commands, bones: Query<(Entity, &LooseBone)>) {
+    let over = bones.iter().count().saturating_sub(MAX_LOOSE_BONES);
+    if over == 0 {
+        return;
+    }
+    let mut by_age: Vec<_> = bones.iter().map(|(e, b)| (e, b.age)).collect();
+    by_age.sort_by(|a, b| b.1.total_cmp(&a.1));
+    for (entity, _) in by_age.into_iter().take(over) {
+        commands.entity(entity).despawn();
+    }
+}
+
+/// Un Esqueleto al que le falta algún hueso recoge el que toca, también hecho pila: los que llegan
+/// a la pila se suman (al rearmarse se completan los 5 de todos modos).
 pub(crate) fn pick_up_bones(
     mut commands: Commands,
     loose: Query<(Entity, &Transform), With<LooseBone>>,
     mut skeletons: Query<(&mut Skeleton, &Transform, &Body)>,
 ) {
     for (mut s, at, body) in &mut skeletons {
-        if matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
-            continue;
-        }
         for (bone, t) in &loose {
             if s.bones >= SKELETON_BONES {
                 break;
@@ -640,6 +725,10 @@ pub(crate) fn pick_up_bones(
             ) {
                 s.bones += 1;
                 commands.entity(bone).despawn();
+                // A la pila, cada hueso que llega le acorta el descanso (nunca por debajo de cero).
+                if let Pose::Crumbled(left) = s.pose {
+                    s.pose = Pose::Crumbled((left - BONE_REARM_BONUS).max(0.));
+                }
             }
         }
     }
@@ -916,7 +1005,7 @@ impl Plugin for SkeletonPlugin {
             (
                 spawn_on_key,
                 dress,
-                (fly_bones, rest_bones, pick_up_bones)
+                (fly_bones, rest_bones, limit_loose_bones, pick_up_bones)
                     .chain()
                     .run_if(resource_equals(Simulation::Running)),
                 show,
@@ -1107,6 +1196,18 @@ mod tests {
         ));
     }
 
+    /// Un hueso suelto que no salta hacia el cuerpo (para probar lo que hace el Esqueleto solo).
+    fn drop_still_bone(app: &mut App, x: f32) {
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone {
+                pause: f32::MAX,
+                ..default()
+            },
+            Transform::from_xyz(x, FLOOR_TOP + BONE_HALF.y + 8., 2.),
+        ));
+    }
+
     #[test]
     fn it_is_built_with_five_bones() {
         let (mut app, _) = with_skeleton(0.);
@@ -1182,15 +1283,15 @@ mod tests {
     }
 
     #[test]
-    fn it_does_not_pick_up_bones_while_it_is_a_pile() {
+    fn a_pile_absorbs_the_bones_that_reach_it() {
         let (mut app, player) = with_skeleton(400.);
         put_player(&mut app, player, -420.);
         set_bones(&mut app, 3);
         set_pose(&mut app, Pose::Crumbled(3.));
         drop_loose_bone(&mut app, 400.);
         run(&mut app, 2);
-        assert_eq!(bones_of(&mut app), 3);
-        assert_eq!(count::<LooseBone>(&mut app), 1);
+        assert_eq!(bones_of(&mut app), 4);
+        assert_eq!(count::<LooseBone>(&mut app), 0);
     }
 
     #[test]
@@ -1199,7 +1300,7 @@ mod tests {
         put_player(&mut app, player, 420.);
         set_bones(&mut app, 3);
         set_pose(&mut app, Pose::Return);
-        drop_loose_bone(&mut app, -260.);
+        drop_still_bone(&mut app, -260.);
         let start = skeleton(&mut app).1;
         run(&mut app, 60);
         assert!(skeleton(&mut app).1 < start - 20., "va hacia el hueso");
@@ -1743,6 +1844,319 @@ mod tests {
         );
     }
 
+    /// Lo que dura un cuadro en estos tests: 50 ms.
+    const TEST_FRAME_SECS: f32 = 0.05;
+
+    /// Un Esqueleto desarmado (la pila), con menos huesos, lejos del jugador, en la sala libre.
+    fn skeleton_missing_a_bone(x: f32) -> App {
+        let (mut app, player) = with_skeleton(x);
+        put_player(&mut app, player, 420.);
+        set_bones(&mut app, 3);
+        set_pose(&mut app, Pose::Crumbled(600.));
+        app
+    }
+
+    /// Con las pausas, el hueso tiene que llegar desde el borde del alcance en unos 3 segundos
+    /// (provisorio, lo que pidió Arturo): se recoge y lo cuenta el Esqueleto.
+    #[test]
+    fn a_loose_bone_hops_back_to_the_body_in_about_three_seconds() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        drop_loose_bone(&mut app, -140. - FETCH_RANGE + 10.);
+        let mut seconds = None;
+        for frame in 0..600 {
+            app.update();
+            if count::<LooseBone>(&mut app) == 0 {
+                seconds = Some(frame as f32 * TEST_FRAME_SECS);
+                break;
+            }
+        }
+        let seconds = seconds.expect("el hueso no llegó nunca");
+        assert!((2.8..=4.5).contains(&seconds), "tardó {seconds} s");
+        assert_eq!(bones_of(&mut app), 4, "y el Esqueleto lo recuperó");
+    }
+
+    /// Avanza dando saltitos: se despega del suelo, no se desliza.
+    #[test]
+    fn the_bone_leaves_the_floor_on_each_hop() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        drop_loose_bone(&mut app, -300.);
+        let mut airborne = 0;
+        let mut landed = 0;
+        let mut was_up = false;
+        for _ in 0..90 {
+            app.update();
+            if count::<LooseBone>(&mut app) == 0 {
+                break;
+            }
+            let up = loose_bone_at(&mut app).y > FLOOR_TOP + BONE_REST_LIFT + 3.;
+            airborne += up as u32;
+            landed += (was_up && !up) as u32;
+            was_up = up;
+        }
+        assert!(airborne > 10, "no se despegó del suelo");
+        assert!(landed >= 2, "tenía que dar más de un saltito: {landed}");
+    }
+
+    /// Salta hacia el lado del cuerpo, venga de donde venga.
+    #[test]
+    fn the_bone_hops_toward_the_body_from_either_side() {
+        for side in [-1., 1.] {
+            let mut app = calm_skeleton();
+            set_bones(&mut app, 3);
+            set_pose(&mut app, Pose::Crumbled(600.));
+            let body = skeleton(&mut app).1;
+            drop_loose_bone(&mut app, body + side * 80.);
+            let before = (loose_bone_at(&mut app).x - body).abs();
+            run(&mut app, 10);
+            let after = (loose_bone_at(&mut app).x - skeleton(&mut app).1).abs();
+            assert!(after < before - 10., "lado {side}: {before} -> {after}");
+        }
+    }
+
+    /// Con dos Esqueletos a los que les falta un hueso, va al más cercano.
+    #[test]
+    fn the_bone_hops_to_the_nearest_of_two_skeletons() {
+        let mut app = calm_skeleton();
+        let first = skeleton(&mut app).1;
+        spawn_skeleton(&mut app.world_mut().commands(), first + 190.);
+        run(&mut app, 2);
+        {
+            let world = app.world_mut();
+            for mut s in world.query::<&mut Skeleton>().iter_mut(world) {
+                s.bones = 3;
+                s.pose = Pose::Crumbled(600.);
+            }
+        }
+        // Más cerca del de la izquierda.
+        drop_loose_bone(&mut app, first + 70.);
+        let x = loose_bone_at(&mut app).x;
+        run(&mut app, 8);
+        assert!(
+            loose_bone_at(&mut app).x < x - 10.,
+            "fue hacia el lejano: {x} -> {}",
+            loose_bone_at(&mut app).x
+        );
+    }
+
+    /// Con todos los huesos puestos, el Esqueleto no necesita el suelto: queda donde está.
+    #[test]
+    fn a_bone_stays_put_if_the_skeleton_has_all_its_bones() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, 420.);
+        drop_loose_bone(&mut app, -300.);
+        run(&mut app, 120);
+        assert_eq!(loose_bone_at(&mut app).x, -300.);
+    }
+
+    /// Un hueso más lejos que el alcance no va.
+    #[test]
+    fn a_bone_out_of_range_does_not_hop() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        drop_loose_bone(&mut app, -140. - FETCH_RANGE - 50.);
+        let x = loose_bone_at(&mut app).x;
+        run(&mut app, 120);
+        assert_eq!(loose_bone_at(&mut app).x, x);
+    }
+
+    /// Cada hueso que llega a la pila le acorta el descanso 0,4 s.
+    #[test]
+    fn each_bone_that_reaches_the_pile_shortens_its_rest() {
+        assert!((BONE_REARM_BONUS - 0.4).abs() < 1e-6);
+        let mut app = skeleton_missing_a_bone(-140.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(10.));
+        let body = skeleton(&mut app).1;
+        for _ in 0..3 {
+            drop_loose_bone(&mut app, body);
+        }
+        app.update();
+        let Pose::Crumbled(left) = skeleton(&mut app).0 else {
+            panic!("tenía que seguir en la pila");
+        };
+        // 3 huesos × 0,4 s y un cuadro de 0,05 s.
+        assert!(
+            (left - (10. - 3. * 0.4 - TEST_FRAME_SECS)).abs() < 0.02,
+            "{left}"
+        );
+    }
+
+    /// Con todos los huesos ahorra la mitad del descanso, y ni un hueso más.
+    #[test]
+    fn with_all_its_bones_the_rest_is_cut_in_half() {
+        let rest = |arriving: usize| {
+            let mut app = skeleton_missing_a_bone(-140.);
+            set_bones(&mut app, 0);
+            set_pose(&mut app, Pose::Crumbled(CRUMBLE_SECS));
+            let body = skeleton(&mut app).1;
+            for i in 0..arriving {
+                drop_loose_bone(&mut app, body + i as f32);
+            }
+            for frame in 0..400 {
+                app.update();
+                if !matches!(skeleton(&mut app).0, Pose::Crumbled(_)) {
+                    return frame as f32 * TEST_FRAME_SECS;
+                }
+            }
+            panic!("nunca se rearmó");
+        };
+        let alone = rest(0);
+        let all = rest(SKELETON_BONES as usize);
+        assert!((alone - CRUMBLE_SECS).abs() < 0.2, "sin huesos: {alone} s");
+        assert!((all - CRUMBLE_SECS / 2.).abs() < 0.2, "con todos: {all} s");
+    }
+
+    /// El ahorro no lo deja con descanso negativo: se rearma y punto.
+    #[test]
+    fn the_saving_never_pushes_the_rest_below_zero() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(0.1));
+        let body = skeleton(&mut app).1;
+        drop_loose_bone(&mut app, body);
+        app.update();
+        match skeleton(&mut app).0 {
+            Pose::Crumbled(left) => assert!(left >= 0., "descanso negativo: {left}"),
+            Pose::Rearm(_) => {}
+            other => panic!("pose inesperada: {other:?}"),
+        }
+        run(&mut app, 30);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+    }
+
+    /// Un Esqueleto vivo que recoge un hueso no acorta nada: no tiene descanso.
+    #[test]
+    fn a_living_skeleton_picking_up_a_bone_does_not_change_its_pose() {
+        let mut app = calm_skeleton();
+        set_bones(&mut app, 3);
+        let body = skeleton(&mut app).1;
+        drop_loose_bone(&mut app, body);
+        run(&mut app, 2);
+        assert_eq!(bones_of(&mut app), 4);
+        assert!(!matches!(
+            skeleton(&mut app).0,
+            Pose::Crumbled(_) | Pose::Rearm(_)
+        ));
+    }
+
+    /// Un Esqueleto vivo no llama a los huesos: nadie los junta mientras pelea.
+    #[test]
+    fn a_living_skeleton_does_not_call_its_bones_back() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        set_pose(&mut app, Pose::Chase);
+        drop_loose_bone(&mut app, -140. - 150.);
+        let x = loose_bone_at(&mut app).x;
+        run(&mut app, 40);
+        assert_eq!(loose_bone_at(&mut app).x, x);
+    }
+
+    /// Cuando el Esqueleto se arma de nuevo, los huesos que no llegaron se quedan donde están.
+    #[test]
+    fn bones_that_did_not_arrive_stay_when_the_skeleton_rearms() {
+        let mut app = calm_skeleton();
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(0.05));
+        let body = skeleton(&mut app).1;
+        drop_loose_bone(&mut app, body - 200.);
+        run(&mut app, 40);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES, "se rearma con los 5");
+        assert_eq!(
+            count::<LooseBone>(&mut app),
+            1,
+            "el hueso que no llegó sigue suelto"
+        );
+        let x = loose_bone_at(&mut app).x;
+        run(&mut app, 40);
+        assert_eq!(loose_bone_at(&mut app).x, x, "y ya no salta");
+    }
+
+    /// Si no llega ninguno, se rearma igual con todos: no queda inútil.
+    #[test]
+    fn it_rearms_with_all_its_bones_even_if_none_reached_it() {
+        let mut app = calm_skeleton();
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Crumbled(0.05));
+        run(&mut app, 40);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+    }
+
+    /// Con un muro alto entre los dos, el hueso no ve al Esqueleto y no va.
+    #[test]
+    fn a_bone_behind_a_wall_does_not_see_the_pile() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        let body = skeleton(&mut app).1;
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(10., 60.),
+            },
+            Transform::from_xyz(body - 90., FLOOR_TOP + 60., 1.),
+        ));
+        drop_loose_bone(&mut app, body - 160.);
+        let at = loose_bone_at(&mut app).x;
+        run(&mut app, 60);
+        assert_eq!(loose_bone_at(&mut app).x, at);
+    }
+
+    /// Lo que se interpone tiene que ser más alto que el piso donde está apoyado el hueso: un escalón
+    /// al ras no le tapa la vista.
+    #[test]
+    fn a_flush_step_does_not_block_the_view() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        let body = skeleton(&mut app).1;
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(10., 0.5),
+            },
+            Transform::from_xyz(body - 90., FLOOR_TOP - 0.5, 1.),
+        ));
+        drop_loose_bone(&mut app, body - 160.);
+        let at = loose_bone_at(&mut app).x;
+        run(&mut app, 30);
+        assert!(
+            loose_bone_at(&mut app).x > at + 10.,
+            "no fue hacia el cuerpo"
+        );
+    }
+
+    /// Con demasiados huesos sueltos se esfuman los más viejos, no los nuevos.
+    #[test]
+    fn the_oldest_loose_bones_vanish_past_the_limit() {
+        let (mut app, player) = with_skeleton(400.);
+        put_player(&mut app, player, -420.);
+        for i in 0..MAX_LOOSE_BONES + 3 {
+            app.world_mut().spawn((
+                RoomObject,
+                LooseBone {
+                    age: 100. - i as f32,
+                    pause: f32::MAX,
+                    ..default()
+                },
+                Transform::from_xyz(-300. + i as f32 * 10., FLOOR_TOP + BONE_REST_LIFT, 2.),
+            ));
+        }
+        run(&mut app, 2);
+        assert_eq!(count::<LooseBone>(&mut app), MAX_LOOSE_BONES);
+        let world = app.world_mut();
+        let oldest_left = world
+            .query::<&LooseBone>()
+            .iter(world)
+            .map(|b| b.age)
+            .fold(f32::MIN, f32::max);
+        assert!(oldest_left < 98., "se fueron los más viejos, no los nuevos");
+    }
+
+    /// Los huesos no dependen del Esqueleto: si desaparece, quedan.
+    #[test]
+    fn loose_bones_stay_when_the_skeleton_is_gone() {
+        let mut app = skeleton_missing_a_bone(-140.);
+        drop_loose_bone(&mut app, -300.);
+        let e = skeleton_entity(&mut app);
+        app.world_mut().entity_mut(e).despawn();
+        run(&mut app, 200);
+        assert_eq!(count::<LooseBone>(&mut app), 1);
+    }
+
     /// Un hueso que cae muy rápido no se clava en el montón: se apoya en la superficie, sin pasar de
     /// largo aunque en un cuadro avance más que una celda.
     #[test]
@@ -1751,7 +2165,10 @@ mod tests {
         let (top, _) = pile(&mut app, codex_sim::Cell::Sand, 14);
         app.world_mut().spawn((
             RoomObject,
-            LooseBone { vy: -4000. },
+            LooseBone {
+                vy: -4000.,
+                ..default()
+            },
             Transform::from_xyz(-300., top + 200., 2.),
         ));
         let mut lowest = f32::MAX;
