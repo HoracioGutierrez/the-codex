@@ -82,7 +82,7 @@ Objetivo orientativo: 5–10 minutos de camino directo al santuario ([D-114](../
 | **Inicio** | Una pantalla vieja se enciende. Mensaje entrecortado de una IA sin nombre. El programador "entra" | Premisa ([D-046](../07-audit/decision-log.md#d-046)) |
 | **Zona de salto** | Plataformas rotas, huecos, un bloque débil de piedra que se rompe con patadas y suelta 1 piedra ([D-183](../07-audit/decision-log.md#d-183)) | V-1: movimiento, salto, patada |
 | **Sala del cofre** | Dos cofres iguales. NAVI da el **Scanner**. Uno es un **Mímico**: el Scanner muestra `class="chest"` pero `data-type="mimic"`. El real tiene **3 madera** y un **frasco** vacío ([D-181](../07-audit/decision-log.md#d-181)) | Inspeccionar antes de tocar; capas ocultas (V-2) |
-| **Pasillo oscuro** | Un panel apagado: al inspeccionarlo, aparece su HTML (solo lectura) y una luz se enciende al tocarlo | Primer objeto que responde; primer vistazo a la sintaxis |
+| **Pasillo oscuro** | Un panel apagado: al inspeccionarlo, aparece su HTML (solo lectura) y una luz se enciende al tocarlo. Es un `<button>` ya hecho: verlo desbloquea `button` e `id` ([D-207](../07-audit/decision-log.md#d-207)) | Primer objeto que responde; primer vistazo a la sintaxis |
 | **Santuario** | Roto. Para repararlo hay que **inspeccionar 3 cristales** y empujar a su lugar el que tiene `role: "core"` | Mini-desafío de activación ([D-030](../07-audit/decision-log.md#d-030)) usando solo el Scanner |
 
 Los cristales son el **Mastery de W0** ([D-123](../07-audit/decision-log.md#d-123)). Un intento fallido se repite ahí mismo. Al encajar el núcleo se activa el santuario, se guarda, se recarga Energy hasta la base y se entrega la N una sola vez. La IA recuerda que hubo un equilibrio. Se habilita HTML Access para W1. No hay una segunda prueba.
@@ -205,7 +205,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 
 | Borrador | Recorte |
 |---|---|
-| [editor-grammar](../05-technical/editor-grammar.md) | HTML: `button`, `div`, `p`, `span`; atributos `id`, `class`, `data-material`. Modo bloques + escritura libre. **Sin CSS ni JS** |
+| [editor-grammar](../05-technical/editor-grammar.md) | HTML: `button`, `div`, `p`, `span`; atributos `id`, `class`, `data-material` (cada pieza se usa después de verla, [D-207](../07-audit/decision-log.md#d-207)). Modo bloques + escritura libre. **Sin CSS ni JS** |
 | [world-api](../05-technical/world-api.md) | Solo internamente: el listener de la compuerta, la detección de visión de Naranjoso y los resultados de estado. El jugador no escribe JS |
 | [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, agua, arena, ceniza, fuego, humo; el bloque débil es un objeto de piedra ([D-183](../07-audit/decision-log.md#d-183)) |
 | Estados de resultado | `SyntaxError`, `Denied`, `Applied`, `NoEffect`, `Unsupported` |

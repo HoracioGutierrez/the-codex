@@ -340,6 +340,7 @@ mod tests {
             .init_resource::<Simulation>()
             .init_resource::<Pressed>()
             .add_plugins(HackPlugin)
+            .insert_resource(codex_core::Vocabulary::all())
             .add_systems(Update, record);
         app.world_mut().spawn((
             Player,

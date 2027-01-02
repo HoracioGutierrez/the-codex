@@ -27,16 +27,15 @@ Los datos se leen junto al objeto ([D-206](../07-audit/decision-log.md#d-206)).
 
 | Pieza | Qué muestra |
 |---|---|
-| **Tarjeta** del objeto elegido | Su HTML con un atributo por renglón (sin HTML, su `id`), `material`, `dureza`, `script ???` si tiene y su lugar en el orden de `↑ ↓`, unida al objeto por una línea |
-| **Etiquetas** de un mecanismo | `escucha id="…"` y `click → abrir`, con una línea punteada hasta él |
+| **Tarjeta** del objeto elegido | Su HTML con un atributo por renglón (sin HTML, su `id`), en un mecanismo `escucha id="…"` y `click → abrir`, `material`, `dureza`, `script ???` si tiene y su lugar en el orden de `↑ ↓`, unida al objeto por una línea |
 | **Línea menta** entre un mecanismo y su control | Se dibuja cuando el control ya se pulsó y el mecanismo respondió |
-| **Nombres** | El `id`, en letra chica, de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
+| **Nombres** | El `id`, en letra chica, de los demás objetos de la sala, donde entra sin tapar la tarjeta, otro nombre, un objeto ni el HUD |
 
-La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
+La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Lo que escucha un mecanismo se lee en su tarjeta; la línea menta aparece solo después de que respondió, así antes de pulsar las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre ni línea, y no cambia dónde va la tarjeta.
 
 ## Objetos hechos de código
 
-[D-206](../07-audit/decision-log.md#d-206). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Elegir y editar sigue limitado al alcance del Scanner.
+[D-206](../07-audit/decision-log.md#d-206). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Con el modo abierto se elige cualquier objeto visible de la sala con `↑ ↓`, del más cercano al más lejano ([D-209](../07-audit/decision-log.md#d-209)); con el modo cerrado se marca solo el que está cerca.
 
 - Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras. Un objeto de un solo color va entero en letras.
 - Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.
@@ -56,6 +55,30 @@ La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre l
 | **Root Access** | Sistemas protegidos o de alto impacto, con riesgos y límites narrativos; vinculado a NULL. Ver [abajo](#root-access). | `PROPUESTA` ([D-074](../07-audit/decision-log.md#d-074)) |
 
 Algunas propiedades no se revelan de entrada: pueden requerir una **herramienta de inspección más avanzada** [03 §10].
+
+## La pantalla como documento
+
+Con el modo abierto, la pantalla muestra sus partes con las etiquetas de una página ([D-208](../07-audit/decision-log.md#d-208)):
+
+| Etiqueta | Qué marca |
+|---|---|
+| `<body>` | La pantalla entera |
+| `<header>` | La franja de corazones y barra de Energy |
+| `<main>` | El espacio donde está el personaje |
+| `<footer>` | El piso, bajo la consola |
+
+Es solo dibujo: no se escriben ni se desbloquean.
+
+## Etiquetas y atributos desbloqueados
+
+Para escribir una pieza de HTML, el jugador primero la ve en un objeto ya hecho ([D-205](../07-audit/decision-log.md#d-205), [D-207](../07-audit/decision-log.md#d-207)).
+
+- **Se aprenden** al inspeccionar un objeto cuyo HTML las muestra: `button`, `div`, `id` y `data-material`. Lo oculto no enseña nada.
+- **El primer `button`** es el botón ya hecho del pasillo; la caja de madera enseña `div`, `id` y `data-material`.
+- **Sin desbloquear**, la línea da `Unsupported`, no crea nada y no gasta Energy. La vista previa no aparece.
+- `class`, `type` y los demás `data-*` siguen bloqueados hasta que algo los enseñe.
+- La primera vez, NAVI lo comenta; el Codex avisa de cada entrada nueva.
+- Lo aprendido se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)); no se guarda entre partidas.
 
 ## Conexión código ↔ mundo [05 §8]
 
@@ -95,5 +118,4 @@ Cualquier opción respeta: nunca en Mastery, nunca sobre The Codex ni sobre el j
 ## Pendiente
 
 - **Root Access F**: en pausa, ver [ideas](../07-audit/ideas.md)
-- ¿Alcance de selección? ¿Puedo inspeccionar/modificar un objeto fuera de pantalla, detrás de una pared, en otra sala? — [R-04](../07-audit/game-breaking-risks.md#r-04)
 - ¿Los niveles de acceso son **del jugador** (skills globales) o **del objeto** (cada objeto tiene un nivel de protección)? Probablemente ambos: el jugador tiene un nivel, el objeto requiere un nivel.

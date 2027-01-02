@@ -40,6 +40,8 @@ pub enum LineId {
     Spotted,
     Kicked,
     Sign,
+    /// El jugador aprendió su primera pieza de HTML.
+    FirstPiece,
     /// Los tres primeros intentos fallidos con la compuerta: 1 a 3.
     Attempt(u8),
     /// Las frases sueltas de los intentos siguientes: 0 a 2.
@@ -66,6 +68,7 @@ impl LineId {
             Self::Spotted,
             Self::Kicked,
             Self::Sign,
+            Self::FirstPiece,
         ];
         lines.extend((1..=3).map(Self::Attempt));
         lines.extend((0..3).map(Self::Loose));
@@ -98,6 +101,7 @@ impl LineId {
             Self::Spotted => "Creo que le caíste bien.",
             Self::Kicked => "Retiro lo dicho.",
             Self::Sign => "Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.",
+            Self::FirstPiece => "Mirá cómo está escrito. Si lo leíste, lo podés escribir.",
             Self::Attempt(1) => {
                 "Me parece que la compuerta está esperando que la llamen… y ese no fue."
             }

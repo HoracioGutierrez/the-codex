@@ -5,6 +5,7 @@
 
 use std::borrow::Cow;
 
+use crate::vocabulary::locked_message;
 use crate::{
     HackMode,
     input::{Caret, InputLine},
@@ -13,6 +14,7 @@ use bevy::prelude::*;
 use codex_core::{
     CodeResult, Collider, DIV_DROPS, Fill, Hand, Happened, HtmlReveal, HtmlSource, Inspectable,
     Inspected, Inventory, Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
+    Vocabulary,
 };
 use codex_html::{CodeError, parse};
 
@@ -341,6 +343,29 @@ pub(crate) fn decide(source: &str, energy: u32, stock: &Stock) -> Decision {
     }
 }
 
+/// [`decide`], pero sin dejar escribir lo que el jugador todavía no aprendió (D-207). El código
+/// mal escrito y lo que el editor no admite conservan su propio mensaje.
+pub(crate) fn decide_known(
+    source: &str,
+    energy: u32,
+    stock: &Stock,
+    known: &Vocabulary,
+) -> Decision {
+    if let Ok(elements) = parse(source)
+        && let [element] = elements.as_slice()
+        && Kind::from_tag(&element.tag).is_some()
+        && let Some(message) = locked_message(element, known)
+    {
+        return Decision {
+            result: Some(CodeResult::Unsupported),
+            element: None,
+            cost: 0,
+            message: Some(message),
+        };
+    }
+    decide(source, energy, stock)
+}
+
 /// El material de la simulación que nombra el valor de `data-material`, si está habilitado.
 fn pour_material(value: &str) -> Option<PourMaterial> {
     match value {
@@ -640,7 +665,7 @@ pub(crate) fn apply_code(
     keys: Res<ButtonInput<KeyCode>>,
     mut line: ResMut<InputLine>,
     mut caret: ResMut<Caret>,
-    facing: Res<Facing>,
+    (facing, known): (Res<Facing>, Res<Vocabulary>),
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
     mut last_cost: ResMut<LastCost>,
@@ -664,7 +689,7 @@ pub(crate) fn apply_code(
     let Ok((transform, sprite, hand, mut inventory)) = player.single_mut() else {
         return;
     };
-    let decision = decide(&line.0, energy.0, &Stock::of(hand, &inventory));
+    let decision = decide_known(&line.0, energy.0, &Stock::of(hand, &inventory), &known);
     let Some(result) = decision.result else {
         return;
     };
@@ -798,6 +823,8 @@ mod tests {
         Player, PourOrigin, Simulation, Solid,
     };
     use std::{any::TypeId, collections::HashSet};
+
+    use codex_core::HtmlPiece;
 
     const SPEC_EXAMPLE: &str = "<button id=\"light-btn\">Luz</button>";
 
@@ -972,7 +999,8 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
-            .add_plugins(HackPlugin);
+            .add_plugins(HackPlugin)
+            .insert_resource(codex_core::Vocabulary::all());
         app.world_mut().spawn((
             Player,
             Transform::default(),
@@ -988,6 +1016,68 @@ mod tests {
         ));
         app.update();
         app
+    }
+
+    #[test]
+    fn a_locked_tag_is_unsupported_free_and_named() {
+        let d = decide_known(
+            r#"<button id="a">x</button>"#,
+            0,
+            &Stock::default(),
+            &Vocabulary::default(),
+        );
+        assert_eq!((d.result, d.cost), (Some(CodeResult::Unsupported), 0));
+        assert!(d.element.is_none());
+        assert_eq!(
+            d.message.as_deref(),
+            Some("Todavía no conocés <button>. Buscá uno ya hecho y miralo por dentro.")
+        );
+    }
+
+    #[test]
+    fn attributes_are_checked_after_the_tag_in_written_order() {
+        let mut known = Vocabulary::default();
+        known.learn(HtmlPiece::Button);
+        let message = |source: &str| decide_known(source, 10, &Stock::default(), &known).message;
+        assert_eq!(
+            message(r#"<button id="a" class="b"></button>"#).as_deref(),
+            Some("Todavía no conocés id. Buscá uno ya hecho y miralo por dentro.")
+        );
+        assert_eq!(
+            message(r#"<button class="b" id="a"></button>"#).as_deref(),
+            Some("Todavía no conocés class. Por ahora no hace falta.")
+        );
+    }
+
+    #[test]
+    fn known_pieces_and_other_errors_behave_as_before() {
+        for source in [
+            r#"<BUTTON ID="a">x</BUTTON>"#,
+            "<button",
+            "<p>x</p>",
+            "<div></div><div></div>",
+            "",
+        ] {
+            let a = decide_known(source, 10, &Stock::default(), &Vocabulary::all());
+            let b = decide(source, 10, &Stock::default());
+            assert_eq!(
+                (a.result, a.cost, a.message),
+                (b.result, b.cost, b.message),
+                "{source}"
+            );
+        }
+        let broken = decide_known("<button", 10, &Stock::default(), &Vocabulary::default());
+        assert_eq!(broken.result, Some(CodeResult::SyntaxError));
+    }
+
+    #[test]
+    fn a_locked_line_creates_nothing_and_keeps_the_energy() {
+        let mut app = app();
+        app.insert_resource(Vocabulary::default());
+        apply(&mut app, SPEC_EXAMPLE);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), Some(CodeResult::Unsupported));
     }
 
     #[test]
@@ -1903,7 +1993,7 @@ mod tests {
 
     #[test]
     fn a_49_char_button_applies_fully() {
-        const LONG: &str = "<button id=\"light-btn\" type=\"button\">Luz</button>";
+        const LONG: &str = "<button id=\"light-btn\">Luz del pasillo 1</button>";
         assert_eq!(LONG.chars().count(), 49);
         let mut app = app();
         tap(&mut app, KeyCode::Tab);

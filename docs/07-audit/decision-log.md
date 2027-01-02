@@ -1895,7 +1895,7 @@
 - Decisión (Arturo): opción **B**. Las primeras etiquetas y atributos se desbloquean **al verlas por primera vez en un objeto ya hecho**, **antes de la sala que las pide**. Va acompañado de **una sola frase de NAVI** y de **un primer código para completar** (B-ED2) antes de pedirle al jugador que escriba solo.
 - Alternativas descartadas: que `button`, `div` y sus atributos **vengan de entrada** (opción A; no enseña nada y hace innecesario el registro); que **NAVI presente cada etiqueta con un diálogo** (opción C; exige escribir un diálogo por etiqueta y no hay diálogos previstos).
 - Queda abierto: **qué etiquetas y atributos** se desbloquean primero y en qué orden, y cómo se desbloquean las del resto de la slice (un cofre, una quest, una criatura estudiada, [I-57](ideas.md#i-57)). Que nadie quede trabado si le falta uno ([G-5](../04-content/creature-workshop.md#parte-0-reglas-comunes), [R-55](game-breaking-risks.md#r-55)).
-- Confirma: Arturo (2027-01-01). **Falta que lo vea Horacio**, porque el registro (N-4), el inspector (N-3) y el editor son de su frente.
+- Confirma: Arturo (2027-01-01) y Horacio (2027-01-02). Qué etiquetas van primero y dónde se ven: [D-207](#d-207).
 - Documentos: [slice-plan](../06-production/slice-plan.md), [creatures-plan](../06-production/creatures-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
 
 <a id="d-206"></a>
@@ -1915,3 +1915,38 @@
 - Se hace en tres etapas: consola y Energy; tarjeta, nombres y conexiones; objetos hechos de código.
 - Confirma: Horacio (2026-12-29; que se convierta todo lo visible, 2027-01-01).
 - Documentos: [diseño de la etapa 1](../superpowers/specs/2026-12-29-hacker-mode-console-design.md), [plan de la etapa 1](../superpowers/plans/2026-12-29-hacker-mode-console.md), [diseño de la etapa 2](../superpowers/specs/2026-12-29-hacker-mode-card-design.md), [plan de la etapa 2](../superpowers/plans/2026-12-29-hacker-mode-card.md), [diseño de la etapa 3](../superpowers/specs/2026-12-29-hacker-mode-code-design.md), [plan de la etapa 3](../superpowers/plans/2026-12-29-hacker-mode-code.md).
+
+<a id="d-207"></a>
+
+## D-207 — Las cuatro primeras piezas de HTML y el botón ya hecho del pasillo
+- Fecha: 2027-01-02
+- Responde: lo que [D-205](#d-205) dejó abierto sobre las primeras etiquetas. Aplica a **N-4** del [plan de criaturas](../06-production/creatures-plan.md).
+- Motivo: ningún objeto muestra un `button` antes de que el jugador cree uno (la compuerta y el panel de luz muestran `???`), así que con D-205 sola el jugador quedaba trabado.
+- Decisión:
+  - Se aprenden al verlas en un objeto ya hecho: `button`, `div`, `id` y `data-material`, sin orden obligatorio.
+  - El primer `button` está en el **pasillo oscuro**, con un `id` que no resuelve ningún mecanismo. La caja de madera enseña `div`, `id` y `data-material`.
+  - Escribir una pieza sin desbloquear da `Unsupported`, no crea nada y no gasta Energy.
+  - `class`, `type` y los demás `data-*` quedan bloqueados hasta que algo los enseñe. `data-behavior` no se desbloquea con solo verlo; cómo se consigue se define en N-3.
+- Alternativas descartadas: mostrar el botón en la compuerta o en el panel de luz (regala la respuesta); que `button` venga desbloqueado (contradice D-205).
+- Confirma: Horacio (2027-01-02). **Falta que lo vea Arturo**, porque el botón del pasillo es un objeto del mundo y la frase de NAVI pasa por su revisión.
+- Documentos: [diseño](../superpowers/specs/2027-01-02-unlocked-tags-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-208"></a>
+
+## D-208 — La pantalla se ve como un documento al abrir el Hacker Mode
+- Fecha: 2027-01-02
+- Decisión: con el Hacker Mode abierto, la pantalla entera se marca como `<body>`, la franja de corazones y barras como `<header>`, el espacio donde está el personaje como `<main>` y el piso como `<footer>`.
+- Motivo: que desde el principio se vea que el mundo es un documento y que cada cosa en él puede ser un elemento de HTML.
+- Alcance: es solo dibujo. Esas cuatro etiquetas no se escriben, no se desbloquean y no abren entradas del Codex.
+- Confirma: Horacio (2027-01-02).
+- Documentos: [hacker-mode](../03-systems/hacker-mode.md#la-pantalla-como-documento).
+
+<a id="d-209"></a>
+
+## D-209 — En el Hacker Mode se alcanza toda la sala, y lo del mecanismo va en su tarjeta
+- Fecha: 2027-01-02
+- Decisión: con el modo abierto se puede inspeccionar y editar cualquier objeto visible de la sala. `escucha id="…"` y `click → abrir` se muestran dentro de la tarjeta del mecanismo, sin carteles sueltos ni línea punteada.
+- Alcance: coincide con «alcance = sala» de [D-012](#d-012). Lo oculto y lo no escaneado siguen fuera ([D-153](#d-153)); con el modo cerrado se sigue marcando solo lo cercano.
+- Cambia: lo que [D-206](#d-206) dejaba limitado al alcance del Scanner.
+- Confirma: Horacio (2027-01-02).
+- Documentos: [hacker-mode](../03-systems/hacker-mode.md#la-tarjeta-las-conexiones-y-los-nombres).

@@ -6,11 +6,20 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **El Hacker Mode alcanza toda la sala** ([D-209](docs/07-audit/decision-log.md#d-209)): `↑` y `↓` recorren todos los objetos visibles. `escucha` y `click → abrir` pasan a la tarjeta del mecanismo.
+
+### Añadido
+- **La pantalla se ve como un documento** ([D-208](docs/07-audit/decision-log.md#d-208)): al abrir el Hacker Mode aparecen los recuadros `<body>`, `<header>`, `<main>` y `<footer>`. Es solo dibujo.
+- **Las etiquetas y los atributos se desbloquean al verlos** (N-4 del [plan de criaturas](docs/06-production/creatures-plan.md), [D-205](docs/07-audit/decision-log.md#d-205), [D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden al inspeccionar un objeto que los muestra. Escribir algo sin desbloquear da `Unsupported` y no gasta Energy; `class`, `type` y los demás `data-*` dejan de aceptarse. Un **botón ya hecho** cerca del arranque enseña `button`, y NAVI comenta la primera pieza leída. Lo aprendido se conserva al morir.
+
+### Documentación
+- **Las primeras etiquetas y dónde se ven** ([D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden en objetos ya hechos, y el primer `button` está en el pasillo oscuro. Horacio confirma [D-205](docs/07-audit/decision-log.md#d-205). Incluye el [diseño de N-4](docs/superpowers/specs/2027-01-02-unlocked-tags-design.md).
+
 ## [0.35.0] - 2027-01-02
 
 ### Añadido
 - **Los huesos sueltos vuelven a la pila del Esqueleto** (E-4 del [plan de criaturas](docs/06-production/creatures-plan.md), propuesta provisoria): cuando el Esqueleto **se desarma**, los huesos que tiró y lo **ven** (a menos de 240 px y sin un muro alto de por medio) **dan saltitos hacia la pila** (unos 3 s desde el borde del alcance) y se suman al llegar. Los que no lo ven o no pueden pasar **se quedan** donde están, por si el jugador los necesita. El Esqueleto **vivo no los llama**, así que lanzar sigue costando un hueso, pero sí puede juntar los que toca. **Cada hueso que llega le acorta el descanso 0,4 s** (con los 5, de 4 s a 2 s) y **al rearmarse tiene siempre los 5**. Los huesos sueltos no se esfuman por tiempo ni porque el Esqueleto muera: solo el más viejo cuando hay más de 20 en el mundo.
-
 ### Corregido
 - **El hueso suelto del Esqueleto ya no atraviesa la arena** (K-06): se apoya en la superficie de un montón de arena o ceniza, sube a la superficie si quedó metido y, si se va la arena que lo sostenía, vuelve a caer; también cae rápido sin clavarse.
 

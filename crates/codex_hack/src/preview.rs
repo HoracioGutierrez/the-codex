@@ -4,11 +4,11 @@
 //! en un solo lugar. Nunca dice si el `id` es el que espera un mecanismo (D-206).
 
 use bevy::prelude::*;
-use codex_core::{Hand, Inventory, Player, PourMaterial};
+use codex_core::{Hand, Inventory, Player, PourMaterial, Vocabulary};
 
 use crate::{
     HackMode,
-    editor::{Energy, Kind, NewElement, Stock, apply_code, decide},
+    editor::{Energy, Kind, NewElement, Stock, apply_code, decide_known},
     input::InputLine,
     scan_command::{Command, is_command, parse_command, run_command},
 };
@@ -25,7 +25,7 @@ pub(crate) struct Planned {
 pub(crate) struct Preview(pub Option<Planned>);
 
 /// La vista previa de `line` con `energy` y `stock`. `Some` solo si aplicarla saldría bien.
-pub(crate) fn plan(line: &str, energy: u32, stock: &Stock) -> Option<Planned> {
+pub(crate) fn plan(line: &str, energy: u32, stock: &Stock, known: &Vocabulary) -> Option<Planned> {
     if is_command(line) {
         return match parse_command(line) {
             Ok(Command::Scan) => Some(Planned {
@@ -35,7 +35,7 @@ pub(crate) fn plan(line: &str, energy: u32, stock: &Stock) -> Option<Planned> {
             Err(_) => None,
         };
     }
-    let decision = decide(line, energy, stock);
+    let decision = decide_known(line, energy, stock, known);
     let element = decision.element?;
     Some(Planned {
         text: describe(&element, decision.cost),
@@ -78,11 +78,12 @@ pub(crate) fn refresh_preview(
     line: Res<InputLine>,
     energy: Res<Energy>,
     player: Maker,
+    known: Res<Vocabulary>,
     mut preview: ResMut<Preview>,
 ) {
     let next = match player.single() {
         Ok((hand, inventory)) if *mode == HackMode::Open => {
-            plan(&line.0, energy.0, &Stock::of(hand, inventory))
+            plan(&line.0, energy.0, &Stock::of(hand, inventory), &known)
         }
         _ => None,
     };
@@ -102,8 +103,11 @@ impl Plugin for PreviewPlugin {
 mod tests {
     use super::*;
     use crate::editor::{LastResult, decide};
+
     use crate::testing::*;
-    use codex_core::{Container, ContainerKind, Discovered, Fill, Happened, Material};
+    use codex_core::{
+        Container, ContainerKind, Discovered, Fill, Happened, HtmlPiece, Material, Vocabulary,
+    };
 
     /// Todo lo necesario para fabricar: las unidades y el recipiente con `material`.
     fn stock(material: PourMaterial) -> Stock {
@@ -170,7 +174,7 @@ mod tests {
     #[test]
     fn each_line_says_what_it_makes_and_costs() {
         for (line, material, text, cost) in TABLE {
-            let planned = plan(line, 10, &stock(material));
+            let planned = plan(line, 10, &stock(material), &Vocabulary::all());
             assert_eq!(
                 planned,
                 Some(Planned {
@@ -185,7 +189,9 @@ mod tests {
     #[test]
     fn the_cost_is_the_one_decide_charges() {
         for (line, material, ..) in TABLE.into_iter().filter(|r| !r.0.starts_with('/')) {
-            let cost = plan(line, 10, &stock(material)).unwrap().cost;
+            let cost = plan(line, 10, &stock(material), &Vocabulary::all())
+                .unwrap()
+                .cost;
             assert_eq!(cost, decide(line, 10, &stock(material)).cost, "{line}");
         }
     }
@@ -197,6 +203,7 @@ mod tests {
                 &format!(r#"<button id="{id}"></button>"#),
                 10,
                 &Stock::default(),
+                &Vocabulary::all(),
             )
         };
         assert_eq!(of("gatebtn"), of("gate-btn"));
@@ -207,11 +214,19 @@ mod tests {
     fn what_cannot_be_applied_has_no_preview() {
         let empty = Stock::default();
         for line in ["", "   ", "<button", "<p></p>", "/nada"] {
-            assert_eq!(plan(line, 10, &empty), None, "{line:?}");
+            assert_eq!(plan(line, 10, &empty, &Vocabulary::all()), None, "{line:?}");
         }
-        assert_eq!(plan("<button></button>", 0, &empty), None);
         assert_eq!(
-            plan(r#"<div data-material="wood"></div>"#, 10, &empty),
+            plan("<button></button>", 0, &empty, &Vocabulary::all()),
+            None
+        );
+        assert_eq!(
+            plan(
+                r#"<div data-material="wood"></div>"#,
+                10,
+                &empty,
+                &Vocabulary::all()
+            ),
             None
         );
     }
@@ -230,6 +245,21 @@ mod tests {
         app.world_mut().resource_mut::<Energy>().0 = 0;
         app.update();
         assert_eq!(preview(&app), None);
+    }
+
+    #[test]
+    fn learning_the_piece_shows_the_preview_of_the_same_line() {
+        let mut app = app();
+        app.insert_resource(Vocabulary::default());
+        spawn_player(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, r#"<button id="a"></button>"#);
+        assert_eq!(preview(&app), None);
+        let mut known = app.world_mut().resource_mut::<Vocabulary>();
+        known.learn(HtmlPiece::Button);
+        known.learn(HtmlPiece::Id);
+        app.update();
+        assert!(preview(&app).is_some());
     }
 
     #[derive(Resource, Default)]

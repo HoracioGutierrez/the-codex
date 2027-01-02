@@ -64,6 +64,6 @@ Candidatas revisadas, sin probar: Aseprite AI Artist (MIT, requiere Aseprite) y 
 | Recoger, desarmar o borrar lo creado (se decide con Arturo) | [Q-124](../07-audit/open-questions.md#q-124) |
 | Historial de líneas escritas (↑ y ↓ eligen objeto, [D-142](../07-audit/decision-log.md#d-142)) | [D-142](../07-audit/decision-log.md#d-142) |
 | Energy: tope por sala y recarga fuera del santuario (comida, bayas) | [D-138](../07-audit/decision-log.md#d-138) |
-| Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-138](../07-audit/decision-log.md#d-138) |
+| Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`): hoy no se admiten porque nada los enseña ([D-207](../07-audit/decision-log.md#d-207)) | [D-138](../07-audit/decision-log.md#d-138) |
 | Tope de elementos creados (por ahora sin tope) | [D-145](../07-audit/decision-log.md#d-145) |
 | CSS y JS en el editor | S2 (JS) y fase CSS posterior |

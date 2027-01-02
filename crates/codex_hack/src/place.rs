@@ -22,9 +22,8 @@ const GRID: f32 = 4.;
 const NAME_GAP: f32 = 4.;
 const NAME_STEP: f32 = 20.;
 const NAME_STEPS: u32 = 3;
-/// Grosor de las líneas, largo de cada trazo y hueco entre trazos.
+/// Grosor de las líneas.
 const LINE: f32 = 2.;
-const DASH: f32 = 4.;
 
 /// El rectángulo de la interfaz de algo que en el mundo está centrado en `center`.
 pub(crate) fn screen_rect(center: Vec2, size: Vec2) -> Rect {
@@ -122,29 +121,6 @@ pub(crate) fn elbow(from: Rect, to: Rect) -> Vec<Rect> {
         return vec![Rect::new(side, y - half, edge, y + half)];
     }
     vec![across, vertical(y - half)]
-}
-
-/// Un tramo cortado en trazos, para una línea punteada.
-pub(crate) fn dashes(segment: Rect) -> Vec<Rect> {
-    let flat = segment.width() >= segment.height();
-    let length = if flat {
-        segment.width()
-    } else {
-        segment.height()
-    };
-    (0..)
-        .map(|i| i as f32 * DASH * 2.)
-        .take_while(|start| *start < length)
-        .map(|start| {
-            let end = (start + DASH).min(length);
-            let min = segment.min;
-            if flat {
-                Rect::new(min.x + start, min.y, min.x + end, segment.max.y)
-            } else {
-                Rect::new(min.x, min.y + start, segment.max.x, min.y + end)
-            }
-        })
-        .collect()
 }
 
 #[cfg(test)]
@@ -250,17 +226,5 @@ mod tests {
         assert_eq!(pieces.len(), 2);
         assert!(overlap(pieces[0], pieces[1]) > 0., "{pieces:?}");
         assert_eq!(pieces[1].max.y, aside.min.y);
-    }
-
-    #[test]
-    fn dashes_stay_inside_the_segment() {
-        for segment in [rect(10., 10., 30., 2.), rect(10., 10., 2., 30.)] {
-            let dashes = dashes(segment);
-            assert_eq!(dashes.len(), 4, "{dashes:?}");
-            for d in dashes {
-                assert!(d.min.x >= segment.min.x && d.max.x <= segment.max.x);
-                assert!(d.min.y >= segment.min.y && d.max.y <= segment.max.y);
-            }
-        }
     }
 }

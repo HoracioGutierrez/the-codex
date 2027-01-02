@@ -5,6 +5,7 @@ use bevy::prelude::*;
 mod hand;
 mod health;
 mod stamina;
+mod vocabulary;
 
 pub use hand::{
     COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DIV_DROPS,
@@ -17,6 +18,7 @@ pub use health::{
 pub use stamina::{
     CHARGED_KICK_COST, RECOVER_DELAY_SECS, RECOVER_MOVING, RECOVER_STILL, STAMINA_MAX, Stamina,
 };
+pub use vocabulary::{HtmlPiece, Vocabulary};
 
 /// La identidad de diseño no depende del Entity que asigne Bevy al crear la sala.
 #[derive(Component)]
@@ -212,6 +214,8 @@ pub enum Happened {
     /// El jugador aplicó una línea de HTML y dio este resultado. Nunca es `NoEffect`, que sale
     /// de pulsar un botón ([`Happened::ButtonWithoutEffect`]). Los comandos no avisan.
     CodeRun(CodeResult),
+    /// El jugador aprendió una o más piezas de HTML al mirar un objeto.
+    PieceLearned,
 }
 
 /// Algo del juego le enseñó al jugador un concepto o un hallazgo. El Codex lo escucha y
