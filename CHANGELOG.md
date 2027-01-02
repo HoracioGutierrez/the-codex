@@ -9,6 +9,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Corregido
 - **El hueso suelto del Esqueleto ya no atraviesa la arena** (K-06): se apoya en la superficie de un montón de arena o ceniza, sube a la superficie si quedó metido y, si se va la arena que lo sostenía, vuelve a caer; también cae rápido sin clavarse.
 
+### Documentación
+- **Las primeras etiquetas y dónde se ven** ([D-207](docs/07-audit/decision-log.md#d-207)): `button`, `div`, `id` y `data-material` se aprenden en objetos ya hechos, y el primer `button` está en el pasillo oscuro. Horacio confirma [D-205](docs/07-audit/decision-log.md#d-205). Incluye el [diseño de N-4](docs/superpowers/specs/2027-01-02-unlocked-tags-design.md), todavía sin programar.
+
 ## [0.34.0] - 2027-01-01
 
 ### Añadido
